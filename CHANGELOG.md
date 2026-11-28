@@ -1,5 +1,12 @@
 # Changelog
 
+## 7.7.0
+- Recipes: the steps come straight after the ingredients. Variations and your rating follow.
+- Track: calorie and protein bars show each day's number, and screen readers hear a one-line summary of each chart.
+- Track: "% of days active" matches the green squares above it, even when days were logged before install (a restored backup or sync).
+- Train: the pelvic-floor and walking strips both show this week, Monday to Sunday, with days still to come dimmed.
+- Offline use is tested on every change: after one visit, every screen and photo opens without a connection.
+
 ## 7.6.1
 - Charts with nothing logged yet (essentials, calories, protein) say how to fill them instead of showing empty axes.
 - Urdu: the week strips in Track and Train show Urdu day names instead of English letters.
