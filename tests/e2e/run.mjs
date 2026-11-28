@@ -175,6 +175,18 @@ await test('Track and Me screens render', async (p) => {
   await go(p, 'track'); for (const t of ['food', 'sleep', 'body', 'checkins']) { await p.click(`[data-tab="${t}"]`); await p.waitForTimeout(120); }
 });
 
+await test('Track: the 6-month heatmap and its "% of days active" agree', async (p) => {
+  await ready(p);
+  // 14 days logged before the install date (restored backup, sync, or last night's sleep on day one).
+  await p.evaluate(() => { const S = window.__revive.S; const st = S.get(); st.createdAt = Date.now();
+    for (let i = 1; i <= 14; i++) S.day(S.addDays(S.dayKey(), -i)).checks.breakfast = true; S.saveNow(); });
+  await go(p, 'track'); await p.reload(); await p.waitForSelector('.yheat'); await clear(p);
+  const r = await p.evaluate(() => ({ green: document.querySelectorAll('.yheat i.l1, .yheat i.l2, .yheat i.l3, .yheat i.l4').length,
+    caption: [...document.querySelectorAll('.yheat ~ .row .tiny')].map((e) => e.textContent).join(' ') }));
+  assert.equal(r.green, 14);
+  assert.match(r.caption, /^93% of days active/, r.caption);
+});
+
 // Every route, Track tab and sheet, in Chinese and Urdu: no English left on screen.
 // Allowed: brand and product names, photo authors, URLs, and text already mixed with CJK/Arabic script.
 const ROUTES = ['today', 'cook', 'cook/delivery', 'cook/pantry', 'cook/plan', 'cook/shop', 'cook/r/egg_paratha', 'cook/r/egg_muffins', 'train', 'track',
