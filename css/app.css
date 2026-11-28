@@ -407,6 +407,7 @@ a:hover { text-decoration-color: currentColor; }
 /* ---------- Charts ---------- */
 .chart { width: 100%; height: auto; display: block; }
 .chart text { fill: var(--muted); font-size: var(--fs-xs); font-family: inherit; }
+.chart text.bar-val { fill: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
 .heat { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
 .heat i { aspect-ratio: 1; border-radius: var(--r-sm); background: var(--surface2); }
 .heat i.l1 { background: rgba(52,211,153,0.25); } .heat i.l2 { background: rgba(52,211,153,0.45); } .heat i.l3 { background: rgba(52,211,153,0.7); } .heat i.l4 { background: var(--green); }
