@@ -40,7 +40,12 @@ function yearCard() {
   const st = S.get(); const today = S.dayKey(); const weeks = 26;
   const start = S.addDays(S.weekKey(today), -7 * (weeks - 1));
   const cells = []; let active = 0, perfect = 0, secured = 0, counted = 0;
-  const created = S.dayKey(new Date(st.createdAt || Date.now()));
+  // Count from install, or from the first logged day if that is earlier (last night's sleep on day one,
+  // a restored backup, or sync into a fresh install), so the percentage agrees with the coloured squares.
+  // (Reading a day creates an empty record, so only days with an essential done count as logged.)
+  const firstLogged = Object.keys(st.days).sort().find((k) => G.essentialsDone(k) > 0);
+  const installed = S.dayKey(new Date(st.createdAt || Date.now()));
+  const created = firstLogged && firstLogged < installed ? firstLogged : installed;
   for (let i = 0; i < weeks * 7; i++) {
     const k = S.addDays(start, i);
     if (k > today) { cells.push('<i class="future"></i>'); continue; }
