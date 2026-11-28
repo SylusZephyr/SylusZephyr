@@ -1,4 +1,5 @@
 // Tiny dependency-free SVG charts.
+import { tr } from './i18n.js';
 /** @param {{ y: number, label?: string }[]} points @param {{ h?: number, color?: string, min?: number, max?: number, band?: number[], labels?: boolean, unit?: string, goal?: number }} [opts] */
 export function lineChart(points, { h = 140, color = '#ffb547', min, max, band, labels = true, unit = '', goal } = {}) {
   const W = 340; const H = h; const pl = 30, pr = 10, pt = 12, pb = 22;
@@ -27,19 +28,25 @@ export function lineChart(points, { h = 140, color = '#ffb547', min, max, band, 
 }
 const fmt = (v) => (Math.abs(v) >= 100 ? Math.round(v) : Math.round(v * 10) / 10);
 
-/** @param {{ y: number, label?: string, color?: string, dim?: boolean }[]} bars @param {{ h?: number, color?: string, max?: number, goal?: number, empty?: string }} [opts] */
-export function barChart(bars, { h = 120, color = '#5aa9ff', max, goal, empty } = {}) {
-  const W = 340; const H = h; const pb = 20, pt = 8;
+/**
+ * @param {{ y: number, label?: string, color?: string, dim?: boolean }[]} bars
+ * @param {{ h?: number, color?: string, max?: number, goal?: number, empty?: string, name?: string, values?: boolean }} [opts]
+ * `values` prints each day's number above its bar; `name` gives screen readers a spoken summary.
+ */
+export function barChart(bars, { h = 120, color = '#5aa9ff', max, goal, empty, name, values = false } = {}) {
+  const W = 340; const H = h; const pb = 20, pt = values ? 18 : 8;
   if (!bars.length) return '';
   // Nothing logged yet: say how to fill the chart instead of drawing empty axes.
   if (empty && bars.every((b) => !b.y)) return `<p class="small muted chart-empty">${empty}</p>`;
   const hi = max ?? Math.max(...bars.map((b) => b.y), goal ?? 0, 1);
   const bw = (W - 10) / bars.length;
   const Y = (v) => pt + (1 - v / hi) * (H - pt - pb);
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}">
+  const summary = name ? `${tr(name)}: ${bars.map((b) => `${b.label ?? ''} ${fmt(b.y)}`).join(', ')}` : '';
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" ${summary ? `role="img" aria-label="${summary}"` : 'aria-hidden="true"'}>
     ${goal ? `<line x1="0" x2="${W}" y1="${Y(goal)}" y2="${Y(goal)}" stroke="rgba(52,211,153,.6)" stroke-dasharray="4 4"/>` : ''}
     ${bars.map((b, i) => { const y = Y(Math.min(hi, b.y)); return `<rect x="${5 + i * bw + bw * 0.18}" y="${y}" width="${bw * 0.64}" height="${Math.max(0, H - pb - y)}" rx="4" fill="${b.color || color}" opacity="${b.dim ? 0.35 : 1}"/>
-      <text x="${5 + i * bw + bw / 2}" y="${H - 6}" text-anchor="middle">${b.label ?? ''}</text>`; }).join('')}
+      <text x="${5 + i * bw + bw / 2}" y="${H - 6}" text-anchor="middle">${b.label ?? ''}</text>
+      ${values && b.y > 0 ? `<text class="bar-val" x="${5 + i * bw + bw / 2}" y="${y - 5}" text-anchor="middle">${fmt(b.y)}</text>` : ''}`; }).join('')}
   </svg>`;
 }
 
