@@ -12,8 +12,13 @@ function planned(slot) {
 }
 const EMOJI = /^(?:\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*\s*)+/u;
 /** @typedef {{id: string, on: boolean, time: string, title: string, desc: string, dish?: string, alt?: string}} Reminder */
+// In the order they happen in the app's day (which starts at the rollover hour, so 2 AM comes last).
+/** @param {string} hhmm */
+const dayMin = (hhmm) => (S.minutesOf(hhmm) - S.DAY_ROLLOVER_HOUR * 60 + 1440) % 1440;
 /** @returns {Reminder[]} */
-export function reminderList() { return rawReminders().map((r) => ({ ...r, title: r.title.replace(EMOJI, '') })); }
+export function reminderList() {
+  return rawReminders().map((r) => ({ ...r, title: r.title.replace(EMOJI, '') })).sort((a, b) => dayMin(a.time) - dayMin(b.time));
+}
 /** @returns {Reminder[]} */
 function rawReminders() {
   const p = S.get().profile; const t = sleepTargets(); const m = mealTimes();
