@@ -173,7 +173,7 @@ function body() {
   const bmi = last ? last.kg / ((st.profile.heightCm / 100) ** 2) : null;
   return `
   <div class="card"><div class="stats"><div class="stat"><b>${last ? last.kg.toFixed(1) : '—'}<small> kg</small></b><span>Now</span></div><div class="stat"><b>${bmi ? bmi.toFixed(1) : '—'}</b><span>BMI</span></div><div class="stat"><b>${toGoal != null ? toGoal.toFixed(1) : '—'}<small> kg</small></b><span>To ${st.profile.goalKgMin} kg</span></div></div></div>
-  <div class="card"><div class="kicker">Weight · goal zone ${st.profile.goalKgMin}–${st.profile.goalKgMax} kg</div>${C.lineChart(pts, { band: [st.profile.goalKgMin, st.profile.goalKgMax], unit: '' })}
+  <div class="card"><div class="kicker">Weight · goal zone ${st.profile.goalKgMin}–${st.profile.goalKgMax} kg</div>${C.lineChart(pts, { band: [st.profile.goalKgMin, st.profile.goalKgMax], unit: '', empty: 'Weigh in once a week and your trend starts here.' })}
     ${etaLine()}
     <p class="small mt8" style="color:${rate == null ? 'var(--muted)' : rate > 0.4 ? 'var(--amber)' : rate >= 0.05 ? 'var(--green)' : 'var(--muted)'}">${rate == null ? 'Weigh in weekly to see your trend.' : `<span>${rate >= 0 ? '+' : '−'}${Math.abs(rate).toFixed(2)} kg/week</span> · <span>${rate > 0.4 ? 'faster than planned — fine, but no need to push' : rate >= 0.05 ? 'right on track (0.1–0.25 target)' : 'flat — add a daily shake'}</span>`}</p></div>
   <button class="btn primary block" data-weigh>Weigh in</button>
@@ -197,6 +197,9 @@ function sxCard() {
     <div class="stats mt16"><div class="stat"><b>${pct((x) => x.time <= 1)}%</b><span>Under 2 min</span></div><div class="stat"><b>${pct((x) => x.anxious)}%</b><span>Felt pressure</span></div><div class="stat"></div></div>` : '<p class="muted small mt8">Optional. Log after any sexual activity — it shows your doctor patterns (e.g. solo vs partner, dry orgasms) that questionnaires miss.</p>'}</div>`;
 }
 
+// Check-ins are weekly, so their empty charts talk about weeks, not days.
+const WEEKLY_EMPTY = 'Do this week’s check-in and your trend starts here.';
+
 function checkins() {
   const st = S.get(); const weeks = Object.keys(st.checkins).sort();
   const series = (type, f) => weeks.filter((w) => st.checkins[w][type]).map((w) => ({ y: f(st.checkins[w][type].score), label: S.prettyDate(w, { day: 'numeric', month: 'short' }) }));
@@ -204,9 +207,9 @@ function checkins() {
   const block = (type, label, f, opts, desc) => `<div class="card"><div class="row between"><div><div class="kicker">${CHECKINS[type].e} ${label}</div><div class="tiny muted">${desc}</div></div><button class="btn sm ${cur[type] ? '' : 'primary'}" data-ci="${type}">${cur[type] ? 'Redo' : 'Do now'}</button></div>${C.lineChart(series(type, f), opts)}</div>`;
   return `
   <p class="muted small mb12">One set per week. Higher = better for erection & energy; lower = better for mood.</p>
-  ${block('erection', 'Erection & confidence', (s) => s.pct, { min: 0, max: 100, color: '#ff6b6b', unit: '%' }, 'Score out of 100')}
-  ${block('mood', 'Mood & worry (PHQ-4)', (s) => s.total, { min: 0, max: 12, color: '#a78bfa' }, '0–2 normal · 3–5 mild · 6–8 moderate · 9–12 severe')}
-  ${block('energy', 'Energy & cold', (s) => s.pct, { min: 0, max: 100, color: '#5aa9ff', unit: '%' }, 'Score out of 100')}
+  ${block('erection', 'Erection & confidence', (s) => s.pct, { min: 0, max: 100, color: '#ff6b6b', unit: '%', empty: WEEKLY_EMPTY }, 'Score out of 100')}
+  ${block('mood', 'Mood & worry (PHQ-4)', (s) => s.total, { min: 0, max: 12, color: '#a78bfa', empty: WEEKLY_EMPTY }, '0–2 normal · 3–5 mild · 6–8 moderate · 9–12 severe')}
+  ${block('energy', 'Energy & cold', (s) => s.pct, { min: 0, max: 100, color: '#5aa9ff', unit: '%', empty: WEEKLY_EMPTY }, 'Score out of 100')}
   ${sxCard()}
   <a class="btn block" href="#me/summary">Doctor summary</a>`;
 }
