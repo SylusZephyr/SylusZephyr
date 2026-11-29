@@ -242,6 +242,12 @@ await test('bar charts print each value and give screen readers a summary', asyn
   assert.match(barChart([{ y: 3 }]), /aria-hidden="true"/, 'unnamed charts stay hidden from screen readers');
 });
 
+await test('reminders are listed in the order they happen in the day', async () => {
+  const { reminderList } = await import('../js/ics.js');
+  const m = reminderList().map((r) => (S.minutesOf(r.time) - S.DAY_ROLLOVER_HOUR * 60 + 1440) % 1440);
+  assert.deepEqual(m, [...m].sort((a, b) => a - b));
+});
+
 await test('migration 2 → 3 drops retired coins, chests and quests', () => {
   const v2 = { version: 2, profile: {}, game: { xp: 120, coins: 40, lootOpened: { a: 1 } }, days: { '2026-01-01': { quests: [{ id: 'q' }], readTips: ['x'], meals: [], checks: { breakfast: true } } } };
   const out = S.migrate(v2);
