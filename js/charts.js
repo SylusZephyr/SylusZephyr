@@ -1,9 +1,9 @@
 // Tiny dependency-free SVG charts.
 import { tr } from './i18n.js';
-/** @param {{ y: number, label?: string }[]} points @param {{ h?: number, color?: string, min?: number, max?: number, band?: number[], labels?: boolean, unit?: string, goal?: number }} [opts] */
-export function lineChart(points, { h = 140, color = '#ffb547', min, max, band, labels = true, unit = '', goal } = {}) {
+/** @param {{ y: number, label?: string }[]} points @param {{ h?: number, color?: string, min?: number, max?: number, band?: number[], labels?: boolean, unit?: string, goal?: number, empty?: string }} [opts] */
+export function lineChart(points, { h = 140, color = '#ffb547', min, max, band, labels = true, unit = '', goal, empty = 'Log a few days to see the trend here.' } = {}) {
   const W = 340; const H = h; const pl = 30, pr = 10, pt = 12, pb = 22;
-  if (!points.length) return `<p class="small muted chart-empty">Log a few days to see the trend here.</p>`;
+  if (!points.length) return `<p class="small muted chart-empty">${empty}</p>`;
   const ys = points.map((p) => p.y);
   let lo = min ?? Math.min(...ys, band ? band[0] : Infinity, goal ?? Infinity); let hi = max ?? Math.max(...ys, band ? band[1] : -Infinity, goal ?? -Infinity);
   if (lo === hi) { lo -= 1; hi += 1; }
