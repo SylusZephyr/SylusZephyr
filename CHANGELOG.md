@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.12.0
+- Forgot to log a meal yesterday? Track › Food now steps back up to a week: log, edit or delete meals on any of those days.
+- Night: Today no longer offers to log last night before the night is over (right after the 4 AM day change), and the wind-down card says when bedtime has passed.
+
 ## 7.11.0
 - Edit a logged meal: tap it on Track › Food to fix the name, calories, protein, time or which meal it was.
 - Impossible numbers are refused instead of saved: a custom meal needs 1–5000 kcal (a blank one used to log 500, a negative one lowered the day), and profile numbers and the onboarding weight are checked against sensible ranges.
