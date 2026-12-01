@@ -1,5 +1,8 @@
 # Changelog
 
+## 7.16.0
+- Doctor summary in the doctor's language: choose English, 中文 or اردو for the summary, its printed copy and what you share, whatever language the app is in. Print and Share used to send English even in Chinese.
+
 ## 7.15.0
 - Small phones: when a row of tabs is wider than the screen (Track on a 320 px phone), the selected tab stays in view.
 - A dark custom accent colour (navy, maroon) is lightened in its own hue so accent links stay readable.
