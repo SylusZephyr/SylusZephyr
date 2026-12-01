@@ -234,6 +234,21 @@ await test('stylesheet: one rule per selector, no unused classes', async () => {
   assert.deepEqual(unused, [], 'styled but never used');
 });
 
+await test('content that rotates by day or week is all translated', async () => {
+  // The language crawl sees one challenge, tip or focus a day, so a gap shows up only on some dates.
+  const { CHALLENGES } = await import('../js/progress.js');
+  const G = await import('../js/gamify.js'); const { TIPS } = await import('../js/data/content.js');
+  const texts = [...CHALLENGES.flatMap((c) => [c.t, c.why]), ...G.ESSENTIALS.map((e) => e.label), ...G.TITLES, ...G.TITLE_NOTE,
+    ...G.BADGES.flatMap((b) => [b.n, b.d].filter(Boolean)), ...TIPS.flatMap((t) => [t.title, t.body].filter(Boolean))];
+  assert.ok(texts.length > 150, `all sources read (${texts.length})`);
+  const missing = [];
+  for (const code of ['zh', 'ur']) {
+    const cat = (await import(`../js/locales/${code}.js`)).default;
+    for (const s of texts) if (!(s.replace(/\d+(?:[.,]\d+)?/g, '#') in cat)) missing.push(`${code}: ${s}`);
+  }
+  assert.deepEqual(missing, []);
+});
+
 await test('every toast is in the catalog or built from translated parts', async () => {
   // Toasts come and go on timers, so the e2e language crawl rarely sees them. A toast is
   // translated as one string with its numbers as #, so a name inside one must go through tr().
