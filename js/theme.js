@@ -30,9 +30,22 @@ export function current() {
   };
 }
 
+// The accent colours links and labels on dark surfaces. A custom pick that is too dark to read there
+// (navy, maroon) is lightened, keeping its hue, until it reaches 4.5:1 against the lightest surface.
+const lum = (hex) => { const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+/** @param {string} hex */
+export function readable(hex, on = '#252f47') {
+  let out = hex;
+  for (let t = 0.05; contrast(out, on) < 4.5 && t <= 1; t += 0.05) {
+    out = '#' + [1, 3, 5].map((i) => { const v = parseInt(hex.slice(i, i + 2), 16); return Math.round(v + (255 - v) * t).toString(16).padStart(2, '0'); }).join('');
+  }
+  return out;
+}
+
 export function apply() {
   const c = current(); const root = document.documentElement.style;
-  const a = c.accent === 'custom' ? { c1: c.custom, c2: c.custom, ink: '#0b0c0e', glow: 'transparent' } : ACCENTS.find((x) => x.id === c.accent);
+  const a = c.accent === 'custom' ? ((x) => ({ c1: x, c2: x, ink: '#0b0c0e', glow: 'transparent' }))(readable(c.custom)) : ACCENTS.find((x) => x.id === c.accent);
   root.setProperty('--a1', a.c1); root.setProperty('--a2', a.c2); root.setProperty('--a-ink', a.ink); root.setProperty('--a-glow', a.glow);
   root.setProperty('--grad-warm', a.c1);
   root.setProperty('--accent', a.c1);

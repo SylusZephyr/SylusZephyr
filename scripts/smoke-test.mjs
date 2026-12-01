@@ -300,6 +300,14 @@ await test('monthly recap counts days from the first day used that month', async
   assert.equal(r.onTrack, 7);
 });
 
+await test('a custom accent too dark to read is lightened to 4.5:1; readable ones are kept', async () => {
+  const { readable, ACCENTS } = await import('../js/theme.js');
+  const lum = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+  for (const dark of ['#1d4ed8', '#7f1d1d', '#000000', '#14532d']) assert.ok(ratio(readable(dark), '#252f47') >= 4.5, dark);
+  for (const a of ACCENTS.filter((x) => x.id !== 'violet')) assert.equal(readable(a.c1), a.c1, a.id);
+});
+
 await test('reminders are listed in the order they happen in the day', async () => {
   const { reminderList } = await import('../js/ics.js');
   const m = reminderList().map((r) => (S.minutesOf(r.time) - S.DAY_ROLLOVER_HOUR * 60 + 1440) % 1440);
