@@ -258,6 +258,17 @@ await test('Track › Food: a forgotten meal can be logged on an earlier day', a
   assert.ok(await p.locator('#screen [data-fdprev]').isDisabled(), 'stops a week back');
 });
 
+await test('Night: no "Log last night" before the night is over; wind-down says when bedtime has passed', async (p) => {
+  // Default plan: bed 3:30, wake 10:00. Page and test share the container's time zone.
+  const at = async (hhmm, day = '2026-12-02') => { await p.clock.setSystemTime(new Date(`${day}T${hhmm}:00`)); await p.reload(); await p.waitForSelector('#screen'); await p.waitForTimeout(300);
+    return p.evaluate(() => ({ log: document.querySelector('#screen').innerText.includes('Log last night'), past: document.querySelector('#screen').innerText.includes('Past your bedtime') })); };
+  await p.clock.install({ time: new Date('2026-12-01T12:00:00') });
+  await ready(p);
+  assert.deepEqual(await at('05:00'), { log: false, past: true }, '05:00');
+  assert.deepEqual(await at('09:00'), { log: true, past: false }, '09:00');
+  assert.deepEqual(await at('03:00'), { log: false, past: false }, '03:00 (before bed)');
+});
+
 await test('Doctor summary counts only days with something logged, and says so when a section is empty', async (p) => {
   await ready(p);
   // Opening the app on a day creates it empty; two such days plus one with breakfast ticked.

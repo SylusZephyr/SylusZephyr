@@ -42,7 +42,8 @@ export function upNext(now = new Date()) {
   const mt = P.mealTimes(); const t = P.sleepTargets(); const fasting = Pr.fasting(now);
   const add = (o) => items.push(o);
   const wake = S.minutesOf(st.profile.wakeAnchor);
-  if (!d.sleep.wake && dm(m) < dm(wake) + 300) {
+  // From 2 h before the planned wake-up (when night mode ends) until 5 h after it: before that, the night isn't over yet.
+  if (!d.sleep.wake && dm(m) >= dm(wake) - 120 && dm(m) < dm(wake) + 300) {
     const pl = Sh.plannedSleep();
     add({ id: 'sleep', at: wake, icon: I.moon, t: 'Log last night', s: `<span>${S.prettyTime(pl.bed)} – ${S.prettyTime(pl.wake)}</span> <span>as planned?</span>`, act: 'sleep', now: true, quick: 'sleep' });
   }
@@ -152,6 +153,13 @@ function prayerCard() {
   </div>`;
 }
 
+// Night mode runs from wind-down until 2 h before waking, so it includes the hours after bedtime.
+function pastBed(now = new Date()) {
+  const t = P.sleepTargets(); const bed = S.minutesOf(t.bed); const end = S.minutesOf(t.wake) - 120;
+  const since = (now.getHours() * 60 + now.getMinutes() - bed + 1440) % 1440;
+  return since < (end - bed + 1440) % 1440;
+}
+
 export function render(_, { night }) {
   const st = S.get(); const k = S.dayKey(); const d = S.day(k);
   const streak = G.streak(); const n = G.essentialsDone(k);
@@ -201,7 +209,7 @@ export function render(_, { night }) {
   </div>
 
   ${night ? `<section class="card">
-    <div class="kicker">Wind-down</div><h3>Bed at ${S.prettyTime(P.sleepTargets().bed)}</h3>
+    <div class="kicker">Wind-down</div><h3>${pastBed() ? 'Past your bedtime' : `Bed at ${S.prettyTime(P.sleepTargets().bed)}`}</h3>
     <p class="small muted mt8">Two minutes of slow breathing, then put the phone away.</p>
     <div class="grid2 mt12"><button class="btn primary" data-breath>Breathe 2 min</button><a class="btn" href="#cook/r/${Pr.fasting() ? 'suhoor_oats_dates' : 'overnight_oats'}">Prep tomorrow</a></div>
   </section>` : ''}

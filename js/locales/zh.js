@@ -1265,6 +1265,7 @@ export default {
 "Paneer": "印度奶酪",
 "Pantry": "储物柜",
 "Paratha (plain)": "手抓饼 / 印度抛饼",
+"Past your bedtime": "已过就寝时间",
 "Pat wings dry, toss with soy, cumin, chili, salt.": "鸡翅拍干，拌上酱油、孜然、辣椒和盐。",
 "Pause": "暂停",
 "Paused": "已暂停",

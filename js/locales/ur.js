@@ -1265,6 +1265,7 @@ export default {
 "Paneer": "پنیر",
 "Pantry": "اسٹور",
 "Paratha (plain)": "سادہ پراٹھا",
+"Past your bedtime": "سونے کا وقت گزر گیا",
 "Pat wings dry, toss with soy, cumin, chili, salt.": "ونگز خشک کریں، سویا، زیرہ، مرچ، نمک میں ملائیں۔",
 "Pause": "روکیں",
 "Paused": "رکا ہوا",
