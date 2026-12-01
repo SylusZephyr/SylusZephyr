@@ -243,6 +243,21 @@ await test('A logged meal can be edited from Track: portion, slot and time', asy
   assert.equal(await p.evaluate(() => !!window.__revive.S.day().checks.breakfast), true, 'breakfast essential ticked');
 });
 
+await test('Track › Food: a forgotten meal can be logged on an earlier day', async (p) => {
+  await ready(p);
+  await go(p, 'track'); await p.click('#screen [data-tab="food"]'); await p.waitForSelector('#screen [data-fdprev]');
+  assert.ok(await p.locator('#screen [data-fdnext]').isDisabled(), 'can go forward from today');
+  await p.click('#screen [data-fdprev]'); await p.waitForTimeout(200);
+  await p.locator('#screen [data-logmeal]').first().click(); await p.waitForSelector('#cust-kcal');
+  await p.click('.sheet [data-slot="dinner"]'); await p.fill('#cust-name', 'Late dinner'); await p.fill('#cust-kcal', '700'); await p.click('#cust-add'); await p.waitForTimeout(300);
+  const r = await p.evaluate(() => { const S = window.__revive.S; const y = S.get().days[S.addDays(S.dayKey(), -1)];
+    return { y: y.meals.map((m) => [m.name, m.time]), dinner: !!y.checks.dinner, today: (S.get().days[S.dayKey()]?.meals || []).length }; });
+  assert.deepEqual(r, { y: [['Late dinner', '19:00']], dinner: true, today: 0 });
+  assert.ok(await p.locator('#screen [data-editmeal]').count(), 'yesterday’s meal is listed');
+  for (let i = 0; i < 8; i++) await p.click('#screen [data-fdprev]:not([disabled])').catch(() => {});
+  assert.ok(await p.locator('#screen [data-fdprev]').isDisabled(), 'stops a week back');
+});
+
 await test('Doctor summary counts only days with something logged, and says so when a section is empty', async (p) => {
   await ready(p);
   // Opening the app on a day creates it empty; two such days plus one with breakfast ticked.
