@@ -174,7 +174,8 @@ function medical() {
 
 function summary() {
   const st = S.get(); const days = []; for (let i = 27; i >= 0; i--) days.push(S.addDays(S.dayKey(), -i));
-  const logged = days.filter((k) => st.days[k]);
+  // A day counts once something was recorded on it; opening the app creates an empty day.
+  const logged = days.filter((k) => { const d = st.days[k]; return d && (d.meals?.length || d.waterMl || d.coffee?.length || (d.sleep?.bed && d.sleep?.wake) || Object.values(d.checks || {}).some(Boolean)); });
   const meals = logged.map((k) => new Set(st.days[k].meals.filter((m) => m.slot !== 'snack').map((m) => m.slot)).size);
   const avgMeals = meals.length ? (meals.reduce((a, b) => a + b, 0) / meals.length).toFixed(1) : '—';
   const kc = logged.map((k) => P.dayTotals(k).kcal).filter((x) => x > 0); const avgK = kc.length ? Math.round(kc.reduce((a, b) => a + b, 0) / kc.length) : '—';
@@ -197,10 +198,10 @@ function summary() {
     <li>Cold intolerance, declining energy, frequent worry, loss of interest. Sleep usually after 3 AM, irregular.</li><li>~6 months of irregular eating; fluids &lt;1 L/day at baseline; daily coffee.</li></ul>
     <h2>Last 28 days (tracked in app)</h2>
     <table><tr><th>Days logged</th><td>${logged.length}</td><th>Main meals/day</th><td>${avgMeals}</td></tr>
-    <tr><th>Avg kcal (logged days)</th><td>${avgK}</td><th>Avg fluids</th><td>${avgW} L</td></tr>
+    <tr><th>Avg kcal (logged days)</th><td>${avgK}</td><th>Avg fluids</th><td>${avgW === '—' ? avgW : `${avgW} L`}</td></tr>
     <tr><th>Avg sleep</th><td>${avgSleep ? `${Math.floor(avgSleep / 60)} h ${Math.round(avgSleep % 60)} m` : '—'}</td><th>Coffee/day</th><td>${avgC}</td></tr>
     <tr><th>Morning erections noticed</th><td>${me} of ${nights.length} logged nights</td><th>Pelvic-floor sessions</th><td>${st.pf.sessions.filter((s) => days.includes(s.date)).length}</td></tr></table>
-    <h2>Weight</h2><table><tr>${ws.slice(-8).map((w) => `<th>${w.date}</th>`).join('')}</tr><tr>${ws.slice(-8).map((w) => `<td>${w.kg} kg</td>`).join('')}</tr></table>
+    <h2>Weight</h2>${ws.length ? `<table><tr>${ws.slice(-8).map((w) => `<th>${w.date}</th>`).join('')}</tr><tr>${ws.slice(-8).map((w) => `<td>${w.kg} kg</td>`).join('')}</tr></table>` : '<p>None yet</p>'}
     <h2>Weekly self-check scores</h2>
     <table><tr><th>Week of</th><th>Erection/confidence (0–100)</th><th>PHQ-4 (0–12)</th><th>Energy/cold (0–100)</th></tr>
     ${weeks.map((w) => { const c = st.checkins[w]; return `<tr><td>${w}</td><td>${c.erection?.score?.pct ?? '—'}</td><td>${c.mood ? `${c.mood.score.total} (anx ${c.mood.score.anx}, dep ${c.mood.score.dep})` : '—'}</td><td>${c.energy?.score?.pct ?? '—'}${c.energy?.score?.redFlag ? ' exertion symptoms' : ''}</td></tr>`; }).join('') || '<tr><td colspan="4">None yet</td></tr>'}</table>
@@ -214,7 +215,7 @@ function summary() {
       <tr><th>Semen: less / none</th><td>${c((x) => x.semen === 1)} / ${c((x) => x.semen === 2)}</td></tr>
       <tr><th>Felt anxious/pressure</th><td>${c((x) => x.anxious)}</td></tr></table>`; })()}
     <h2>Lab results entered</h2>${st.medical.labs.length ? `<table>${st.medical.labs.map((l) => `<tr><td>${l.date}</td><td>${UI.esc(l.name)}</td><td>${UI.esc(l.value)} ${UI.esc(l.unit)}</td></tr>`).join('')}</table>` : '<p>None</p>'}
-    <h2>Questions</h2><ol>${(st.medical.questions || []).filter((q) => !q.done).map((q) => `<li>${UI.esc(q.q)}</li>`).join('')}</ol>`;
+    <h2>Questions</h2>${(() => { const q = (st.medical.questions || []).filter((x) => !x.done); return q.length ? `<ol>${q.map((x) => `<li>${UI.esc(x.q)}</li>`).join('')}</ol>` : '<p>None</p>'; })()}`;
   return `<div class="topbar">${back()}<div class="grow"><h1 class="h-sub">Doctor summary</h1><div class="sub">Show on your phone or print / save as PDF</div></div></div>
   <div class="grid2 mb12"><button class="btn primary" data-print>Print / PDF</button><button class="btn" data-sharesum>Share text</button></div>
   <div class="card summary-doc" style="background:#fff;color:#111;font-size:13px;line-height:1.45">${html.replace(/<h2>/g, '<h3 style="margin-top:14px;border-bottom:1px solid #ccc;font-size:14px">').replace(/<\/h2>/g, '</h3>').replace(/<table>/g, '<div class="table-scroll"><table style="width:100%;border-collapse:collapse;font-size:12px" border="1" cellpadding="4">').replace(/<\/table>/g, '</table></div>')}</div>
