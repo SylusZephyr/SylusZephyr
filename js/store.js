@@ -134,7 +134,7 @@ const num = (v, lo = 0, hi = Infinity) => (Number.isFinite(+v) ? Math.min(hi, Ma
 export function sanitize(s) {
   for (const k of ['shopping', 'sxLog', 'walks', 'weights', 'favorites', 'pantry', 'savedTips', 'likedTips', 'myMeals']) if (!Array.isArray(s[k])) s[k] = [];
   for (const k of ['profile', 'medical', 'checkins', 'cooked', 'settings', 'game', 'storiesSeen', 'recipeNotes']) if (!isObj(s[k])) s[k] = {};
-  s.pf = isObj(s.pf) ? s.pf : {}; if (!Array.isArray(s.pf.sessions)) s.pf.sessions = []; if (!Array.isArray(s.pf.control)) s.pf.control = [];
+  s.pf = isObj(s.pf) ? s.pf : {}; if (!Array.isArray(s.pf.sessions)) s.pf.sessions = []; if (!Array.isArray(s.pf.control)) s.pf.control = []; if (s.pf.weekShift != null) s.pf.weekShift = Math.round(num(s.pf.weekShift, -11, 11));
   const days = {};
   for (const [k, d] of Object.entries(isObj(s.days) ? s.days : {})) {
     if (!isDate(k) || !isObj(d)) continue;

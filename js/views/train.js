@@ -5,12 +5,13 @@ import * as Sh from './shared.js';
 import * as Region from '../region.js';
 import { PF_PHASES, PF_EDU, pfPhase } from '../data/content.js';
 
+// Weeks since the first session. The stepper moves the plan by a shift on top of this, so the
+// program keeps advancing after it is used (a pinned week would never move again).
+const autoWeek = (ss) => (ss.length ? Math.min(12, Math.floor(S.daysBetween(ss[0].date, S.dayKey()) / 7) + 1) : 1);
 export function pfWeek() {
-  const st = S.get(); const ss = st.pf.sessions;
-  if (st.pf.manualWeek) return st.pf.manualWeek;
-  if (!ss.length) return 1;
-  const first = ss[0].date; const days = S.daysBetween(first, S.dayKey());
-  return Math.min(12, Math.floor(days / 7) + 1);
+  const pf = S.get().pf;
+  if (pf.manualWeek) { pf.weekShift = pf.manualWeek - autoWeek(pf.sessions); delete pf.manualWeek; S.save(); }
+  return Math.max(1, Math.min(12, autoWeek(pf.sessions) + (pf.weekShift || 0)));
 }
 
 // This calendar week, Monday to Sunday, like the walking strip and every other week in the app.
@@ -211,7 +212,7 @@ export function bind(root, _, { rerender }) {
   root.querySelector('[data-pf]').onclick = () => runSession(rerender);
   root.querySelector('[data-breath]').onclick = () => Sh.breathing({ onDone: rerender });
   root.querySelector('[data-control]').onclick = () => controlSheet(rerender);
-  root.querySelectorAll('[data-wk]').forEach((b) => b.onclick = () => { st.pf.manualWeek = Math.max(1, Math.min(12, pfWeek() + +b.dataset.wk)); S.save(); rerender(); });
+  root.querySelectorAll('[data-wk]').forEach((b) => b.onclick = () => { st.pf.weekShift = Math.max(1, Math.min(12, pfWeek() + +b.dataset.wk)) - autoWeek(st.pf.sessions); S.save(); rerender(); });
   root.querySelectorAll('[data-walk]').forEach((b) => b.onclick = (ev) => {
     const m = +b.dataset.walk; const d = S.day(); d.walkMin = (d.walkMin || 0) + m; st.walks = st.walks || []; st.walks.push({ date: S.dayKey(), min: m });
     S.save(); G.award(`walk_${st.walks.length}`, 10 + m, ev); if (!d.checks.outdoors) G.setEssential('outdoors', true, ev); checkWalkLevel(); rerender();
