@@ -29,7 +29,7 @@ function overview() {
     <div class="stat"><b>${avg7.toFixed(1)}<small> / 7</small></b><span>Daily average</span></div>
   </div></div>
   <div class="card"><div class="kicker">4-week plan · week ${Math.min(wk, 4)}${wk > 4 ? ' (maintenance)' : ''}</div><h3>${UI.esc(prog.t)}</h3>
-    <ul class="goals">${prog.goals.map((g) => `<li>${UI.esc(g)}</li>`).join('')}</ul></div>
+    <ul class="goals">${prog.goals.map((g) => `<li>${GOAL_LINK[g] ? `<a href="#${GOAL_LINK[g]}">${UI.esc(g)}</a>` : UI.esc(g)}</li>`).join('')}</ul></div>
   ${yearCard()}
   ${insightsCard()}
   ${journalCard()}
@@ -119,10 +119,13 @@ function journalCard() {
       : '<p class="muted small mt8">A line a day about what helped or got in the way. Patterns become obvious after a week.</p>'}</div>`;
 }
 
+// Goals that name a place in the app open it.
+const GOAL_LINK = { 'Book your follow-up doctor visit': 'me/medical' };
+
 function insightsCard() {
   const r = insights();
   return `<div class="card"><div class="kicker">Your patterns</div>
-    ${r.need ? `<p class="muted small">Log energy & mood on ${r.need} more day${r.need === 1 ? '' : 's'} to unlock personal insights — what actually makes <i>you</i> feel better.</p>`
+    ${r.need ? `<p class="muted small">Log energy & mood on ${r.need} more day${r.need === 1 ? '' : 's'} to unlock personal insights — what actually makes <i>you</i> feel better.</p>${S.day().energy == null ? '<button class="btn mt12" data-feel>Log how you feel</button>' : ''}`
       : r.list.length ? r.list.map((x) => `<div class="row row-line"><span class="fs-lg">${x.diff > 0 ? '' : ''}</span><div class="grow small">On days you <b>${x.t}</b>, your ${x.metric} averages <b>${x.a.toFixed(1)}</b>/5 vs ${x.b.toFixed(1)}/5</div></div>`).join('') + '<p class="tiny faint mt8">Patterns, not proof — but your own data is the best motivator.</p>'
       : '<p class="muted small">No clear patterns yet. Keep logging — they usually appear after 1–2 weeks.</p>'}</div>`;
 }
@@ -257,5 +260,6 @@ export function bind(root, _, { rerender }) {
   });
   root.querySelectorAll('[data-ci]').forEach((b) => b.onclick = () => Sh.checkinSheet(b.dataset.ci, rerender));
   root.querySelector('[data-journal]')?.addEventListener('click', () => Sh.energySheet(rerender));
+  root.querySelector('[data-feel]')?.addEventListener('click', () => Sh.energySheet(rerender));
   root.querySelector('[data-sx]')?.addEventListener('click', () => Sh.sxSheet(rerender));
 }

@@ -92,7 +92,7 @@ export function programWeek() {
 }
 
 export const PROGRAM = [
-  { w: 1, t: 'Medical safety & regular eating', goals: ['Book your follow-up doctor visit (Me → Medical)', 'Breakfast every day', 'Two more eating opportunities daily', 'Increase fluids gradually', 'No strenuous exercise until cleared'] },
+  { w: 1, t: 'Medical safety & regular eating', goals: ['Book your follow-up doctor visit', 'Breakfast every day', 'Two more eating opportunities daily', 'Increase fluids gradually', 'No strenuous exercise until cleared'] },
   { w: 2, t: 'Three meals & sleep consistency', goals: ['Repeat your 5 easiest recipes', 'Use the calendar reminders', 'Same wake time every day', 'Coffee before cutoff'] },
   { w: 3, t: 'Build strength & stamina safely', goals: ['If cleared: gentle cycling/walking', 'Pelvic-floor sessions 2–3× daily', 'Add a daily shake'] },
   { w: 4, t: 'Review & refine', goals: ['Compare check-in scores', 'Review any test results', 'Keep what worked, simplify what you missed'] },
