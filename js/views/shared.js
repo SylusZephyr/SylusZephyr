@@ -9,6 +9,7 @@ import * as Native from '../native.js';
 import { currentSlot, SLOT_LABEL, SLOT_EMOJI, sleepTargets } from '../plan.js';
 import { searchLocal, searchOnline, forPortion, lookupBarcode } from '../nutrition.js';
 import { scanBarcode } from '../scanner.js';
+import { tr } from '../i18n.js';
 import { art } from './cook.js';
 
 const QUICK = [
@@ -24,6 +25,36 @@ export function logMeal(entry, ev) {
   if (['breakfast', 'lunch', 'dinner'].includes(entry.slot)) G.setEssential(entry.slot, true, ev);
   G.award(`meal_${d.meals.length}`, 10, ev, { silent: ['breakfast', 'lunch', 'dinner'].includes(entry.slot) });
   S.save();
+}
+
+// Correct a logged meal (portion, time or slot) without deleting and logging it again.
+/** @param {string} id @param {() => void} [onDone] */
+export function editMealSheet(id, onDone) {
+  const d = S.day(); const m = d.meals.find((x) => x.id === id); if (!m) return;
+  const slots = ['breakfast', 'lunch', 'dinner', 'snack']; let slot = m.slot || 'snack';
+  // Built-in names are stored in English and shown translated; keep the stored name unless it was changed.
+  const shown = tr(m.name);
+  UI.openSheet(`<h2>Edit meal</h2>
+    <div class="field"><label for="em-name">Name</label><input id="em-name" value="${UI.esc(shown)}"></div>
+    <div class="seg mb12" role="group" aria-label="Meal">${slots.map((s) => `<button data-emslot="${s}" class="${s === slot ? 'on' : ''}">${SLOT_LABEL[s]}</button>`).join('')}</div>
+    <div class="grid2">
+      <div class="field"><label for="em-kcal">kcal</label><input id="em-kcal" type="number" inputmode="numeric" min="1" max="5000" value="${m.kcal}"></div>
+      <div class="field"><label for="em-p">Protein (g)</label><input id="em-p" type="number" inputmode="numeric" min="0" max="300" value="${m.protein ?? 0}"></div>
+    </div>
+    <div class="field"><label for="em-time">Time</label><input id="em-time" type="time" value="${m.time || S.hm()}"></div>
+    <button class="btn primary block mt8" id="em-save">Save</button>`, {
+    onMount: (el, close) => {
+      el.querySelectorAll('[data-emslot]').forEach((b) => b.onclick = () => { slot = b.dataset.emslot; el.querySelectorAll('[data-emslot]').forEach((x) => x.classList.toggle('on', x === b)); });
+      el.querySelector('#em-save').onclick = (ev) => {
+        const kcal = parseInt(el.querySelector('#em-kcal').value, 10); const protein = parseInt(el.querySelector('#em-p').value, 10);
+        if (!(kcal >= 1 && kcal <= 5000)) { UI.toast('Enter calories between 1 and 5000', ''); el.querySelector('#em-kcal').focus(); return; }
+        const time = el.querySelector('#em-time').value;
+        Object.assign(m, { name: ((v) => (!v || v === shown ? m.name : v))(el.querySelector('#em-name').value.trim()), kcal, protein: protein >= 0 && protein <= 300 ? protein : m.protein, slot, time: /^\d{2}:\d{2}$/.test(time) ? time : m.time });
+        if (['breakfast', 'lunch', 'dinner'].includes(slot)) G.setEssential(slot, true, ev);
+        S.save(); UI.toast('Saved', ''); close(); onDone && onDone();
+      };
+    },
+  });
 }
 
 // The meal someone usually has in a slot: the same entry on at least 2 of the last 14 days.
