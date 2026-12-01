@@ -269,6 +269,18 @@ await test('Night: no "Log last night" before the night is over; wind-down says 
   assert.deepEqual(await at('03:00'), { log: false, past: false }, '03:00 (before bed)');
 });
 
+await test('Meal search with no match is not a dead end, and says when you are offline', async (p) => {
+  await ready(p);
+  await p.context().setOffline(true);
+  await go(p, 'today'); await p.click('#screen [data-logmeal]'); await p.waitForSelector('#food-q');
+  await p.fill('#food-q', 'snickers'); await p.waitForTimeout(800);
+  const r = await p.evaluate(() => ({ msg: document.querySelector('#food-res').innerText, rest: getComputedStyle(document.querySelector('#meal-rest')).display, name: document.querySelector('#cust-name').value }));
+  await p.context().setOffline(false);
+  assert.match(r.msg, /offline/);
+  assert.notEqual(r.rest, 'none', 'quick sizes and custom entry are shown');
+  assert.equal(r.name, 'snickers', 'the search text becomes the custom meal name');
+});
+
 await test('Doctor summary counts only days with something logged, and says so when a section is empty', async (p) => {
   await ready(p);
   // Opening the app on a day creates it empty; two such days plus one with breakfast ticked.
