@@ -255,6 +255,22 @@ for (const loc of ['zh', 'ur']) {
 }
 
 // Runs as the phone app would: a Capacitor shell with no plugins, so nothing is really scheduled.
+await test('Meal search results are translated (food names, calories, portions)', async (p) => {
+  // The language crawl never types a query, so search results need their own check.
+  for (const locale of ['zh', 'ur']) {
+    await ready(p, { locale });
+    await go(p, 'today'); await p.click('#screen [data-logmeal]'); await p.waitForSelector('.sheet #food-q');
+    for (const q of ['chicken', 'egg', 'rice', 'milk']) {
+      const before = await p.evaluate(() => document.querySelector('#food-res').innerHTML);
+      await p.fill('#food-q', q);
+      await p.waitForFunction((b) => { const r = document.querySelector('#food-res'); return r.innerHTML !== b && r.querySelector('[data-food]'); }, before);
+      await p.waitForTimeout(150);
+      assert.deepEqual(await untranslated(p), [], `${locale} "${q}"`);
+    }
+    await clear(p);
+  }
+});
+
 await test('Today shows the next reminder only when notifications are on, in every language', async (p) => {
   await p.addInitScript(() => { window.Capacitor = { isNativePlatform: () => true, Plugins: {} }; });
   const set = async (patch) => { await p.evaluate((patch) => { const S = window.__revive.S; Object.assign(S.get(), patch); S.saveNow(); }, patch); await p.reload(); await p.waitForSelector('#screen'); await p.waitForTimeout(300); await clear(p); };

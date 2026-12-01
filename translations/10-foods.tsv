@@ -1,0 +1,119 @@
+// Built-in foods in the meal search (js/data/foods.js) and their usual portions.
+Paratha (plain)	手抓饼 / 印度抛饼	سادہ پراٹھا
+Roti / chapati	印度薄饼	روٹی / چپاتی
+Naan	馕	نان
+White rice, cooked	米饭	ابلے سفید چاول
+Biryani / pulao (chicken)	抓饭	بریانی / پلاؤ (چکن)
+Lamian noodles in beef soup	兰州拉面	بیف سوپ میں لامیان نوڈلز
+Instant noodles, cooked	方便面	انسٹنٹ نوڈلز، پکے ہوئے
+Steamed bun (mantou)	馒头	بھاپ والا بن (مانتو)
+Baozi, meat	肉包子	باؤزی، گوشت والا
+Dumplings, beef/lamb	牛肉/羊肉饺子	ڈمپلنگز، بیف / مٹن
+Samsa (baked)	烤包子	سمسہ (بیکڈ)
+White bread	吐司	سفید ڈبل روٹی
+Oats, dry	燕麦片	جئی، خشک
+Tortilla wrap	墨西哥卷饼皮	ٹارٹیلا رول
+Potato, boiled/baked	土豆	آلو، ابلا / بیکڈ
+Sweet potato, baked	红薯	شکرقندی، بیکڈ
+French fries	薯条	فرنچ فرائز
+Corn on the cob	玉米	بھٹا
+Granola	格兰诺拉	گرینولا
+Egg, whole	鸡蛋	انڈا، پورا
+Omelette (# eggs)	煎蛋卷（# 个蛋）	آملیٹ (# انڈے)
+Chicken breast, cooked	鸡胸肉	چکن بریسٹ، پکا ہوا
+Chicken thigh, cooked	鸡腿肉	چکن ران، پکی ہوئی
+Chicken curry (karahi)	咖喱鸡	چکن کڑاہی
+Chicken tikka	印度烤鸡块	چکن تکہ
+Chicken nuggets	鸡块	چکن نگٹس
+Chicken wings, roasted	烤鸡翅	چکن ونگز، روسٹ
+Beef, lean, cooked	牛肉	بیف، کم چکنائی، پکا ہوا
+Beef mince, cooked	牛肉馅	بیف قیمہ، پکا ہوا
+Lamb, cooked	羊肉	مٹن، پکا ہوا
+Lamb skewers (chuan)	羊肉串	مٹن سیخ (چوآن)
+Seekh kebab	烤肉串	سیخ کباب
+Big-plate chicken	大盘鸡	بڑی پلیٹ چکن (دا پان جی)
+Shawarma wrap	沙威玛	شوارما رول
+Fish fillet, baked	鱼柳	مچھلی کا فلے، بیکڈ
+Salmon, baked	三文鱼	سالمن، بیکڈ
+Tuna, canned in water	金枪鱼罐头	ٹونا، پانی والا ڈبہ
+Shrimp, cooked	虾	جھینگے، پکے ہوئے
+Tofu, firm	老豆腐	ٹوفو، سخت
+Paneer	印度奶酪	پنیر
+Chickpeas, cooked	鹰嘴豆	چنے، پکے ہوئے
+Lentil dal	扁豆汤	دال
+Red beans, cooked	红豆	لال لوبیا، پکا ہوا
+Edamame	毛豆	ایڈامامے
+Milk, full fat	全脂牛奶	دودھ، فل کریم
+Milk, skimmed	脱脂牛奶	دودھ، بغیر چکنائی
+Soy milk	豆浆	سویا دودھ
+Greek yogurt, plain	希腊酸奶	یونانی دہی، سادہ
+Yogurt, plain	原味酸奶	دہی، سادہ
+Lassi, sweet	拉西	میٹھی لسی
+Mango lassi	芒果拉西	آم کی لسی
+Cheese, cheddar	切达芝士	چیڈر پنیر
+Mozzarella	马苏里拉	موزاریلا
+Protein shake (whey + water)	乳清蛋白	پروٹین شیک (وے + پانی)
+Milk tea (bubble tea)	奶茶	ببل ٹی
+Latte	拿铁	لاٹے
+Coffee, black	美式咖啡	کالی کافی
+Orange juice	橙汁	مالٹے کا جوس
+Cola	可乐	کولا
+Chai (milk tea, desi)	印度奶茶	دودھ پتی چائے
+Banana	香蕉	کیلا
+Apple	苹果	سیب
+Orange	橙子	مالٹا
+Mango	芒果	آم
+Grapes	葡萄	انگور
+Watermelon	西瓜	تربوز
+Mixed salad	沙拉	ملا جلا سلاد
+Stir-fried vegetables	炒青菜	بھنی ہوئی سبزیاں
+Broccoli, cooked	西兰花	بروکلی، پکی ہوئی
+Almonds	杏仁	بادام
+Biscuits / cookies	饼干	بسکٹ
+Samosa, fried	萨摩萨	سموسہ، تلا ہوا
+Spring roll, fried	春卷	اسپرنگ رول، تلا ہوا
+Pakora	炸蔬菜	پکوڑا
+Olive / cooking oil	食用油	زیتون / کھانے کا تیل
+Ketchup	番茄酱	کیچپ
+Ice cream	冰淇淋	آئس کریم
+Gulab jamun	印度甜球	گلاب جامن
+Kheer (rice pudding)	米布丁	کھیر
+Pizza slice	披萨	پیزا کا ٹکڑا
+Burger (chicken)	鸡肉汉堡	برگر (چکن)
+Fried rice	炒饭	فرائیڈ رائس
+Hot pot (meat + veg)	火锅	ہاٹ پاٹ (گوشت + سبزی)
+# paratha	# 张抛饼	# پراٹھا
+# roti	# 张薄饼	# روٹی
+½ large naan	半个大馕	آدھا بڑا نان
+# plate	# 盘	# پلیٹ
+# bun	# 个	# بن
+# dumpling	# 个饺子	# ڈمپلنگ
+# samsa	# 个烤包子	# سمسہ
+# large wrap	# 个大卷饼	# بڑا رول
+# portion	# 份	# حصہ
+# cob	# 根	# بھٹا
+# egg	# 个蛋	# انڈا
+# omelette	# 份煎蛋卷	# آملیٹ
+# breast	# 块鸡胸	# بریسٹ
+# pieces	# 块	# ٹکڑے
+# wings	# 个鸡翅	# ونگز
+# skewer	# 串	# سیخ
+# kebab	# 串	# کباب
+# serving	# 份	# سرونگ
+# wrap	# 个卷饼	# رول
+# can (drained)	# 罐（沥干）	# ڈبہ (پانی نکال کر)
+½ block	半块	آدھا ٹکڑا
+# cup	# 杯	# کپ
+# glass	# 杯	# گلاس
+# pot	# 盒	# ڈبیا
+# handful	# 把	# مٹھی
+# banana	# 根香蕉	# کیلا
+# apple	# 个苹果	# سیب
+# orange	# 个橙子	# مالٹا
+# date	# 颗椰枣	# کھجور
+# avocado	# 个牛油果	# ایواکاڈو
+# biscuits	# 块饼干	# بسکٹ
+# samosa	# 个萨摩萨	# سموسہ
+# roll	# 个卷	# رول
+# piece	# 块	# ٹکڑا
+# burger	# 个汉堡	# برگر
