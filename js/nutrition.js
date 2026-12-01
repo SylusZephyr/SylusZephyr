@@ -2,6 +2,7 @@
 // Open Food Facts (free, open database) when online. Every result is normalised to
 // { name, kcal100, protein100, portionG, portionLabel }.
 import { FOODS } from './data/foods.js';
+import { tr } from './i18n.js';
 
 const norm = (s) => (s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '');
 
@@ -9,7 +10,8 @@ export function searchLocal(q) {
   const t = norm(q).trim(); if (!t) return [];
   const words = t.split(/\s+/);
   return FOODS.map((f) => {
-    const hay = norm(f.name + ' ' + f.zh);
+    // English, Chinese and the app's language, so people can search in the words they read.
+    const hay = norm(f.name + ' ' + f.zh + ' ' + tr(f.name));
     let score = 0;
     if (norm(f.name).startsWith(t)) score += 50;
     if (hay.includes(t)) score += 30;
