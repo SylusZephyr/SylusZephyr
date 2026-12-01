@@ -291,6 +291,15 @@ await test('bar charts print each value and give screen readers a summary', asyn
   assert.match(barChart([{ y: 3 }]), /aria-hidden="true"/, 'unnamed charts stay hidden from screen readers');
 });
 
+await test('monthly recap counts days from the first day used that month', async () => {
+  const { monthData } = await import('../js/progress.js');
+  const st = S.get(); const saved = st.days; st.days = {};
+  for (let d = 24; d <= 30; d++) S.day(`2023-11-${d}`).checks = { breakfast: true, lunch: true, dinner: true, fluids: true, sleep: true };
+  const r = monthData('2023-11'); st.days = saved;
+  assert.equal(r.days, 7, 'a start on the 24th is out of 7 days, not 30');
+  assert.equal(r.onTrack, 7);
+});
+
 await test('reminders are listed in the order they happen in the day', async () => {
   const { reminderList } = await import('../js/ics.js');
   const m = reminderList().map((r) => (S.minutesOf(r.time) - S.DAY_ROLLOVER_HOUR * 60 + 1440) % 1440);

@@ -110,7 +110,9 @@ export function monthData(ym) {
   const pf = st.pf.sessions.filter((x) => x.date.startsWith(ym)).length;
   const water = keys.filter((k) => (st.days[k]?.waterMl || 0) >= 1500).length;
   let best = 0, run = 0; for (const k of keys) { if (G.essentialsDone(k) >= G.STREAK_THRESHOLD) { run++; best = Math.max(best, run); } else run = 0; }
-  return { ym, days: n, logged: logged.length, onTrack, meals, avgSleep, startKg, endKg, pf, water, best,
+  // "of N days" counts from the first day used that month, so a mid-month start isn't scored against days before it.
+  const from = Math.max(0, keys.findIndex((k) => st.days[k]));
+  return { ym, days: n - from, logged: logged.length, onTrack, meals, avgSleep, startKg, endKg, pf, water, best,
     label: new Date(y, m - 1, 1).toLocaleDateString(S.uiLocale(), { month: 'long', year: 'numeric' }) };
 }
 
