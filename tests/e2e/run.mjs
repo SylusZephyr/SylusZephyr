@@ -293,6 +293,18 @@ await test('Track › Body: one weight rate on the card, and its label matches t
   assert.ok(rates[0] > 0.25 && !/right on track/.test(t), 'a rate above 0.25 is not "right on track"');
 });
 
+await test('Weekly check-in: after each part, the list comes back with what is left', async (p) => {
+  await ready(p);
+  await p.evaluate(() => { const S = window.__revive.S; const st = S.get(); st.weights = []; st.checkins = {}; S.saveNow(); });
+  await go(p, 'today'); await p.reload(); await p.waitForSelector('#screen [data-weekly]');
+  await p.click('#screen [data-weekly]'); await p.waitForSelector('.sheet [data-w]');
+  assert.equal(await p.locator('.sheet [data-w]').count(), 4);
+  await p.click('.sheet [data-w="weigh"]'); await p.waitForSelector('.sheet #wkg');
+  await p.fill('#wkg', '62.4'); await p.click('#wsave');
+  await p.waitForFunction(() => document.querySelectorAll('.sheet [data-w]').length === 3, null, { timeout: 3000 });
+  assert.equal(await p.locator('.sheet [data-w="weigh"]').count(), 0, 'weigh-in is done');
+});
+
 await test('Doctor summary counts only days with something logged, and says so when a section is empty', async (p) => {
   await ready(p);
   // Opening the app on a day creates it empty; two such days plus one with breakfast ticked.

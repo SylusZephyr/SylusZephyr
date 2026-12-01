@@ -245,7 +245,12 @@ function weeklySheet(rerender) {
   const due = weekDue();
   UI.openSheet(`<h2>Weekly check-in</h2><p class="muted small mt8">A few questions, once a week. Your doctor summary uses these.</p>
     <div class="mt12">${due.map((x) => `<button class="list-item" data-w="${x}"><div class="grow"><b>${{ weigh: 'Weigh-in', erection: 'Erection & confidence', mood: 'Mood & worry', energy: 'Energy & cold' }[x]}</b></div><span class="chev">${I.chev}</span></button>`).join('')}</div>`, {
-    onMount: (sh, close) => sh.querySelectorAll('[data-w]').forEach((b) => b.onclick = () => { close(); const w = b.dataset.w; if (w === 'weigh') Sh.weighSheet(rerender); else Sh.checkinSheet(w, rerender); }),
+    onMount: (sh, close) => sh.querySelectorAll('[data-w]').forEach((b) => b.onclick = () => {
+      close(); const w = b.dataset.w;
+      // After each one, come back to what's left, unless a safety note (low mood, exertion symptoms) is open.
+      const next = () => { rerender(); setTimeout(() => { if (weekDue().length && !document.querySelector('#overlay-root .sheet')) weeklySheet(rerender); }, 500); };
+      if (w === 'weigh') Sh.weighSheet(next); else Sh.checkinSheet(w, next);
+    }),
   });
 }
 
