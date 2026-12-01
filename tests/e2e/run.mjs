@@ -305,6 +305,21 @@ await test('Weekly check-in: after each part, the list comes back with what is l
   assert.equal(await p.locator('.sheet [data-w="weigh"]').count(), 0, 'weigh-in is done');
 });
 
+await test('Small phone: the selected Track tab stays in view, left to right and right to left', async (p) => {
+  await p.setViewportSize({ width: 320, height: 568 });
+  for (const locale of ['en', 'ur']) {
+    await ready(p, { locale });
+    await go(p, 'track'); await p.locator('#screen [data-tab="checkins"]').scrollIntoViewIfNeeded(); await p.click('#screen [data-tab="checkins"]'); await p.waitForTimeout(300);
+    // Leave and come back: Track remembers the tab, but the strip is drawn fresh, scrolled to its start.
+    await go(p, 'today'); await go(p, 'track'); await p.waitForTimeout(300);
+    const r = await p.evaluate(() => { const seg = document.querySelector('#screen .seg'); const on = seg.querySelector('.on'); const a = seg.getBoundingClientRect(); const b = on.getBoundingClientRect();
+      return { overflows: seg.scrollWidth > seg.clientWidth, visible: b.left >= a.left - 1 && b.right <= a.right + 1, tab: on.dataset.tab }; });
+    assert.equal(r.tab, 'checkins');
+    if (locale === 'en') assert.ok(r.overflows, 'the English tabs should overflow at 320 px for this test to mean anything');
+    assert.ok(r.visible, `${locale}: the selected tab is scrolled out of view`);
+  }
+});
+
 await test('Doctor summary counts only days with something logged, and says so when a section is empty', async (p) => {
   await ready(p);
   // Opening the app on a day creates it empty; two such days plus one with breakfast ticked.

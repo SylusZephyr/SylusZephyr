@@ -82,9 +82,22 @@ export function render({ keepScroll = false } = {}) {
   if (keepScroll) window.scrollTo(0, y); else window.scrollTo(0, lastScroll[location.hash] || 0);
   UI.stripEmoji(UI.$('#screen'));
   translateTree(UI.$('#app'));
+  showActiveSegments(UI.$('#screen'));
   countUp();
   try { Progress.evaluate(); Progress.checkMoments(); } catch (e) { logError(e, 'progress'); }
   document.querySelectorAll('img.ph').forEach((el) => { const img = /** @type {HTMLImageElement} */ (/** @type {unknown} */ (el)); if (img.complete && img.naturalWidth) img.classList.add('loaded'); });
+}
+
+// A segmented control wider than the screen scrolls sideways. Keep the selected segment in view after a
+// render (Track's "Check-ins" was off-screen on a 320 px phone). Only the strip scrolls, never the page;
+// the deltas come from screen positions, so this also holds right to left.
+/** @param {Element | null} root */
+function showActiveSegments(root) {
+  root?.querySelectorAll('.seg').forEach((seg) => {
+    const on = seg.querySelector('.on'); if (!on || seg.scrollWidth <= seg.clientWidth) return;
+    const a = seg.getBoundingClientRect(); const b = on.getBoundingClientRect();
+    if (b.left < a.left) seg.scrollLeft -= a.left - b.left + 8; else if (b.right > a.right) seg.scrollLeft += b.right - a.right + 8;
+  });
 }
 
 // Numbers that changed since the last render roll up to their new value.
