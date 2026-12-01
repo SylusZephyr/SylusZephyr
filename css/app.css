@@ -968,7 +968,9 @@ html[lang="ur"] h3 { line-height: 1.6; letter-spacing: 0; }
 .lang-pick button[lang="ur"] { font-family: "Noto Nastaliq Urdu", "Urdu Typesetting", sans-serif; }
 [dir="rtl"] .chev svg,
 [dir="rtl"] .icon-btn.back svg,
-[dir="rtl"] a.icon-btn[href="#cook"] svg { transform: scaleX(-1); }
+[dir="rtl"] a.icon-btn[href="#cook"] svg,
+[dir="rtl"] [data-fdprev] svg,
+[dir="rtl"] [data-fdnext] svg { transform: scaleX(-1); }
 [dir="rtl"] .rings svg { transform: rotate(-90deg) scaleY(-1); }
 [dir="rtl"] .toggle.on::after { transform: translateX(-20px); }
 [dir="rtl"] .num,

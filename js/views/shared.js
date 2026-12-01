@@ -19,18 +19,20 @@ const QUICK = [
   { name: 'Big meal', kcal: 900, protein: 40, e: '' },
 ];
 
-export function logMeal(entry, ev) {
-  const k = S.dayKey(); const d = S.day(k);
-  d.meals.push({ id: S.uid(), time: S.hm(), ...entry });
-  if (['breakfast', 'lunch', 'dinner'].includes(entry.slot)) G.setEssential(entry.slot, true, ev);
-  G.award(`meal_${d.meals.length}`, 10, ev, { silent: ['breakfast', 'lunch', 'dinner'].includes(entry.slot) });
+// A meal logged for an earlier day (forgotten yesterday) gets the slot's usual time, not the clock's.
+const SLOT_TIME = { breakfast: '09:00', lunch: '13:00', dinner: '19:00', snack: '16:00' };
+export function logMeal(entry, ev, k = S.dayKey()) {
+  const d = S.day(k);
+  d.meals.push({ id: S.uid(), time: k === S.dayKey() ? S.hm() : SLOT_TIME[entry.slot] || '12:00', ...entry });
+  if (['breakfast', 'lunch', 'dinner'].includes(entry.slot)) G.setEssential(entry.slot, true, ev, k);
+  G.award(`meal_${d.meals.length}`, 10, ev, { k, silent: ['breakfast', 'lunch', 'dinner'].includes(entry.slot) });
   S.save();
 }
 
 // Correct a logged meal (portion, time or slot) without deleting and logging it again.
-/** @param {string} id @param {() => void} [onDone] */
-export function editMealSheet(id, onDone) {
-  const d = S.day(); const m = d.meals.find((x) => x.id === id); if (!m) return;
+/** @param {string} id @param {() => void} [onDone] @param {string} [k] the day the meal is on */
+export function editMealSheet(id, onDone, k = S.dayKey()) {
+  const d = S.day(k); const m = d.meals.find((x) => x.id === id); if (!m) return;
   const slots = ['breakfast', 'lunch', 'dinner', 'snack']; let slot = m.slot || 'snack';
   // Built-in names are stored in English and shown translated; keep the stored name unless it was changed.
   const shown = tr(m.name);
@@ -50,7 +52,7 @@ export function editMealSheet(id, onDone) {
         if (!(kcal >= 1 && kcal <= 5000)) { UI.toast('Enter calories between 1 and 5000', ''); el.querySelector('#em-kcal').focus(); return; }
         const time = el.querySelector('#em-time').value;
         Object.assign(m, { name: ((v) => (!v || v === shown ? m.name : v))(el.querySelector('#em-name').value.trim()), kcal, protein: protein >= 0 && protein <= 300 ? protein : m.protein, slot, time: /^\d{2}:\d{2}$/.test(time) ? time : m.time });
-        if (['breakfast', 'lunch', 'dinner'].includes(slot)) G.setEssential(slot, true, ev);
+        if (['breakfast', 'lunch', 'dinner'].includes(slot)) G.setEssential(slot, true, ev, k);
         S.save(); UI.toast('Saved', ''); close(); onDone && onDone();
       };
     },
@@ -118,7 +120,7 @@ export function mealSheet(onDone, preset = {}) {
     onMount: (sh, close) => {
       const wire = () => {
         sh.querySelectorAll('[data-slot]').forEach((b) => b.onclick = () => { slot = b.dataset.slot; sh.querySelectorAll('[data-slot]').forEach((x) => x.classList.toggle('on', x === b)); });
-        const finish = (entry, ev) => { logMeal({ slot, ...entry }, ev); close(); UI.toast(`${SLOT_LABEL[slot]} logged`, SLOT_EMOJI[slot]); onDone && onDone(); };
+        const finish = (entry, ev) => { logMeal({ slot, ...entry }, ev, preset.day); close(); UI.toast(`${SLOT_LABEL[slot]} logged`, SLOT_EMOJI[slot]); onDone && onDone(); };
         sh.querySelectorAll('[data-quick]').forEach((b) => b.onclick = (ev) => { const q = QUICK[b.dataset.quick]; finish({ name: q.name, kcal: q.kcal, protein: q.protein }, ev); });
         sh.querySelectorAll('[data-recent]').forEach((b) => b.onclick = (ev) => finish({ ...recents[+b.dataset.recent] }, ev));
         sh.querySelectorAll('[data-my]').forEach((b) => b.onclick = (ev) => { const m = st.myMeals[+b.dataset.my]; finish({ name: m.name, kcal: m.kcal, protein: m.protein }, ev); });

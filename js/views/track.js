@@ -8,6 +8,8 @@ import { CHECKINS } from '../data/content.js';
 import { tr } from '../i18n.js';
 
 let tab = 'overview';
+// Track › Food can show the last week, so a forgotten meal can still be added. 0 = today.
+let foodBack = 0;
 const TABS = [['overview', 'Overview'], ['food', 'Food'], ['sleep', 'Sleep'], ['body', 'Body'], ['checkins', 'Check-ins']];
 
 export function render() {
@@ -135,14 +137,15 @@ function food() {
   const kc = days.map((k) => ({ y: P.dayTotals(k).kcal, label: S.dayInitial(k) }));
   const pr = days.map((k) => ({ y: P.dayTotals(k).protein, label: S.dayInitial(k), color: '#34d399' }));
   const mealsPerDay = days.map((k) => new Set((st.days[k]?.meals || []).filter((m) => m.slot !== 'snack').map((m) => m.slot)).size);
-  const today = S.day();
+  const k = S.addDays(S.dayKey(), -foodBack); const today = st.days[k] || { meals: [] };
+  const dayTitle = foodBack === 0 ? 'Today’s meals' : foodBack === 1 ? 'Yesterday’s meals' : S.prettyDate(k, { weekday: 'long', day: 'numeric', month: 'short' });
   return `
   <div class="card"><div class="row between"><div class="kicker">Calories · 7 days</div><span class="small muted">target ${tg.kcal}</span></div>${C.barChart(kc, { goal: tg.kcal, color: '#60a5fa', values: true, name: 'Calories · 7 days', empty: 'Log a meal and this week’s calories show here.' })}
     <p class="tiny muted">Target = estimated needs (${tg.tdee}) + ~300 kcal for slow gain. Build up gradually — no need to force it.</p></div>
   <div class="card"><div class="row between"><div class="kicker">Protein · 7 days</div><span class="small muted">target ${tg.protein} g</span></div>${C.barChart(pr, { goal: tg.protein, color: '#4ade80', values: true, name: 'Protein · 7 days', empty: 'Log a meal and this week’s protein shows here.' })}</div>
   <div class="card"><div class="kicker">Main meals per day</div><div class="row jc-around">${days.map((k, i) => `<div class="tc"><div class="meal-dots" role="img" aria-label="${mealsPerDay[i]} of 3 main meals">${[0, 1, 2].map((j) => `<i class="${j < mealsPerDay[i] ? 'on' : ''}"></i>`).join('')}</div><div class="tiny muted">${S.dayInitial(k)}</div></div>`).join('')}</div></div>
-  <div class="section-title">Today’s meals <button class="link" data-logmeal>+ Log</button></div>
-  <div class="card">${today.meals.length ? today.meals.map((m) => `<div class="list-item"><div class="li-ico">${UI.ICON.meal}</div><button class="grow ts" data-editmeal="${m.id}"><b>${UI.esc(m.name)}</b><div class="muted small"><span>${S.prettyTime(m.time)}</span> · <span>${m.kcal} kcal</span> · <span>${m.protein} g</span></div></button><button class="icon-btn" data-delmeal="${m.id}" aria-label="Delete">${UI.ICON.trash}</button></div>`).join('') : UI.emptyState({ icon: 'meal', title: 'No meals logged today', body: 'Log what you eat and calories and protein add up here.', action: 'Log a meal', attr: 'data-logmeal' })}</div>`;
+  <div class="section-title"><span class="row gap8"><button class="icon-btn sz32" data-fdprev aria-label="Earlier day" ${foodBack >= 6 ? 'disabled' : ''}>${UI.ICON.back}</button><span>${dayTitle}</span><button class="icon-btn sz32" data-fdnext aria-label="Later day" ${foodBack === 0 ? 'disabled' : ''}>${UI.ICON.chev}</button></span><button class="link" data-logmeal>+ Log</button></div>
+  <div class="card">${today.meals.length ? today.meals.map((m) => `<div class="list-item"><div class="li-ico">${UI.ICON.meal}</div><button class="grow ts" data-editmeal="${m.id}"><b>${UI.esc(m.name)}</b><div class="muted small"><span>${S.prettyTime(m.time)}</span> · <span>${m.kcal} kcal</span> · <span>${m.protein} g</span></div></button><button class="icon-btn" data-delmeal="${m.id}" aria-label="Delete">${UI.ICON.trash}</button></div>`).join('') : UI.emptyState({ icon: 'meal', title: foodBack ? 'Nothing logged this day' : 'No meals logged today', body: 'Log what you eat and calories and protein add up here.', action: 'Log a meal', attr: 'data-logmeal' })}</div>`;
 }
 
 function sleep() {
@@ -239,10 +242,13 @@ function sleepSettings(rerender) {
 export function bind(root, _, { rerender }) {
   const st = S.get();
   root.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { tab = b.dataset.tab; rerender(); });
-  root.querySelectorAll('[data-logmeal]').forEach((b) => b.addEventListener('click', () => Sh.mealSheet(rerender)));
-  root.querySelectorAll('[data-editmeal]').forEach((b) => b.onclick = () => Sh.editMealSheet(b.dataset.editmeal, rerender));
+  const foodKey = S.addDays(S.dayKey(), -foodBack);
+  root.querySelectorAll('[data-logmeal]').forEach((b) => b.addEventListener('click', () => Sh.mealSheet(rerender, { day: foodKey })));
+  root.querySelector('[data-fdprev]')?.addEventListener('click', () => { foodBack = Math.min(6, foodBack + 1); rerender(); });
+  root.querySelector('[data-fdnext]')?.addEventListener('click', () => { foodBack = Math.max(0, foodBack - 1); rerender(); });
+  root.querySelectorAll('[data-editmeal]').forEach((b) => b.onclick = () => Sh.editMealSheet(b.dataset.editmeal, rerender, foodKey));
   root.querySelectorAll('[data-delmeal]').forEach((b) => b.onclick = () => {
-    const d = S.day(); const idx = d.meals.findIndex((m) => m.id === b.dataset.delmeal); if (idx < 0) return;
+    const d = S.day(foodKey); const idx = d.meals.findIndex((m) => m.id === b.dataset.delmeal); if (idx < 0) return;
     const [removed] = d.meals.splice(idx, 1); d.removedMeals = [...(d.removedMeals || []), removed.id]; S.save(); rerender();
     UI.undoToast(`${tr('Removed')}: ${tr(removed.name)}`, () => { d.meals.splice(idx, 0, removed); d.removedMeals = (d.removedMeals || []).filter((x) => x !== removed.id); S.save(); rerender(); });
   });
