@@ -200,6 +200,35 @@ await test('How you feel: saving with nothing chosen awards nothing; a rating aw
   assert.equal(await p.evaluate(() => window.__revive.S.day().energy), 3);
 });
 
+await test('Impossible numbers are refused: custom meal calories and profile', async (p) => {
+  await ready(p);
+  const meals = () => p.evaluate(() => window.__revive.S.day().meals.length);
+  await go(p, 'today'); const start = await meals();
+  for (const v of ['', '-300', '99999']) {
+    await p.click('#screen [data-logmeal]'); await p.waitForSelector('#cust-kcal');
+    await p.fill('#cust-name', 'Test'); await p.fill('#cust-kcal', v); await p.click('#cust-add'); await p.waitForTimeout(200);
+    assert.equal(await meals(), start, `kcal "${v}" was logged`);
+    await clear(p);
+  }
+  await p.click('#screen [data-logmeal]'); await p.waitForSelector('#cust-kcal');
+  await p.fill('#cust-name', 'Test'); await p.fill('#cust-kcal', '650'); await p.click('#cust-add'); await p.waitForTimeout(300);
+  assert.equal(await meals(), start + 1);
+  await clear(p);
+  await go(p, 'me/settings'); await p.waitForSelector('#p-age');
+  const before = await p.evaluate(() => window.__revive.S.get().profile.age);
+  await p.fill('#p-age', '-5'); await p.click('[data-saveprofile]'); await p.waitForTimeout(200);
+  assert.equal(await p.evaluate(() => window.__revive.S.get().profile.age), before);
+  await p.fill('#p-age', '30'); await p.click('[data-saveprofile]'); await p.waitForTimeout(200);
+  assert.equal(await p.evaluate(() => window.__revive.S.get().profile.age), 30);
+  // Onboarding: the start weight step won't continue with an impossible weight.
+  await p.evaluate(() => { const S = window.__revive.S; S.get().onboarded = false; S.saveNow(); }); await p.reload();
+  await p.click('main button.primary'); await p.waitForSelector('#ob-kg');
+  await p.fill('#ob-kg', '500'); await p.click('#ob-next'); await p.waitForTimeout(200);
+  assert.ok(await p.locator('#ob-kg').count(), 'onboarding moved on with 500 kg');
+  await p.fill('#ob-kg', '63'); await p.click('#ob-next'); await p.waitForTimeout(200);
+  assert.equal(await p.locator('#ob-kg').count(), 0);
+});
+
 await test('Doctor summary counts only days with something logged, and says so when a section is empty', async (p) => {
   await ready(p);
   // Opening the app on a day creates it empty; two such days plus one with breakfast ticked.

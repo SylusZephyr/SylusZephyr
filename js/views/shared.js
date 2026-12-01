@@ -80,7 +80,7 @@ export function mealSheet(onDone, preset = {}) {
     <div class="chips">${DELIVERY.map((d) => `<button class="chip" data-del="${d.id}">${UI.esc(d.name)}</button>`).join('')}</div>
     <div class="kicker mt16">Something else</div>
     <div class="field mt0"><input id="cust-name" placeholder="e.g. Lamb samsa ×2"></div>
-    <div class="grid2 mt8"><input id="cust-kcal" type="number" inputmode="numeric" placeholder="kcal"><input id="cust-p" type="number" inputmode="numeric" placeholder="protein g (optional)"></div>
+    <div class="grid2 mt8"><input id="cust-kcal" type="number" inputmode="numeric" min="1" max="5000" placeholder="kcal"><input id="cust-p" type="number" inputmode="numeric" placeholder="protein g (optional)"></div>
     <label class="row mt12 gap10"><input type="checkbox" id="cust-save" class="sz20"><span class="small">Save to My meals</span></label>
     <button class="btn block mt12" id="cust-add">Add</button></div>`;
   UI.openSheet(html(), {
@@ -127,7 +127,7 @@ export function mealSheet(onDone, preset = {}) {
           const mount = () => {
             res.innerHTML = draw();
             res.querySelectorAll('[data-mult]').forEach((b) => b.onclick = () => { grams = f.portionG * +b.dataset.mult; mount(); });
-            res.querySelector('#food-g').onchange = (e) => { grams = Math.max(1, +(/** @type {HTMLInputElement} */ (e.target)).value || f.portionG); mount(); };
+            res.querySelector('#food-g').onchange = (e) => { grams = Math.min(3000, Math.max(1, +(/** @type {HTMLInputElement} */ (e.target)).value || f.portionG)); mount(); };
             res.querySelector('[data-back]').onclick = () => paint(false);
             res.querySelector('[data-logfood]').onclick = (ev) => {
               const n = forPortion(f, grams);
@@ -138,8 +138,10 @@ export function mealSheet(onDone, preset = {}) {
           mount();
         };
         sh.querySelector('#cust-add').onclick = (ev) => {
-          const name = sh.querySelector('#cust-name').value.trim() || 'Meal'; const kcal = parseInt(sh.querySelector('#cust-kcal').value, 10) || 500;
-          const pv = parseInt(sh.querySelector('#cust-p').value, 10); const protein = Number.isFinite(pv) ? pv : Math.round(kcal * 0.04);
+          const name = sh.querySelector('#cust-name').value.trim() || 'Meal'; const kcal = parseInt(sh.querySelector('#cust-kcal').value, 10);
+          // A blank or impossible number must not land in the day's totals (the quick sizes cover "about this much").
+          if (!(kcal >= 1 && kcal <= 5000)) { UI.toast('Enter calories between 1 and 5000', ''); sh.querySelector('#cust-kcal').focus(); return; }
+          const pv = parseInt(sh.querySelector('#cust-p').value, 10); const protein = pv >= 0 && pv <= 300 ? pv : Math.round(kcal * 0.04);
           if (sh.querySelector('#cust-save').checked && !st.myMeals.some((m) => m.name.toLowerCase() === name.toLowerCase())) { st.myMeals.unshift({ id: S.uid(), name, kcal, protein }); st.myMeals = st.myMeals.slice(0, 12); }
           finish({ name, kcal, protein }, ev);
         };
