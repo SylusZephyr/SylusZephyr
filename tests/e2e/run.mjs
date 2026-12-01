@@ -276,6 +276,15 @@ await test('Search results are translated: meal search and app-wide search', asy
       await p.fill('#gs-q', q); await p.waitForTimeout(450);
       assert.deepEqual(await untranslated(p), [], `${locale} search "${q}"`);
     }
+    // Searching in the app's own language finds things too.
+    const own = { zh: ['睡眠', '医生', '鸡蛋'], ur: ['نیند', 'ڈاکٹر', 'چکن'] }[locale];
+    for (const q of own) {
+      await p.fill('#gs-q', q); await p.waitForTimeout(450);
+      assert.ok(await p.locator('.sheet [data-go], .sheet .list-item').count() > 0, `${locale} search "${q}" finds nothing`);
+    }
+    await clear(p);
+    await go(p, 'today'); await p.click('#screen [data-logmeal]'); await p.waitForSelector('.sheet #food-q');
+    await p.fill('#food-q', own[2]); await p.waitForSelector('#food-res [data-food]', { timeout: 3000 });
     await clear(p);
   }
 });

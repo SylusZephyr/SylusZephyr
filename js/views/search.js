@@ -5,6 +5,7 @@ import { ING } from '../data/ingredients.js';
 import { TIPS } from '../data/content.js';
 import { searchLocal } from '../nutrition.js';
 import { art } from './cook.js';
+import { tr } from '../i18n.js';
 
 const SCREENS = [
   ['Today', '#today', '', 'home essentials streak'], ['Cook', '#cook', '', 'recipes suggest'], ['Meal plan', '#cook/plan', '', 'week plan'],
@@ -16,6 +17,8 @@ const SCREENS = [
 ];
 
 const norm = (s) => (s || '').toLowerCase();
+// Matches the English text and the same text in the app's language.
+const both = (s) => `${s} ${tr(s)}`;
 function score(hay, q) {
   const h = norm(hay); if (!q) return 0;
   if (h.startsWith(q)) return 3; if (h.includes(' ' + q)) return 2; if (h.includes(q)) return 1;
@@ -24,10 +27,10 @@ function score(hay, q) {
 
 export function results(qRaw) {
   const q = norm(qRaw).trim(); if (!q) return { screens: [], recipes: [], foods: [], tips: [] };
-  const recipes = RECIPES.map((r) => ({ r, s: score(r.name, q) * 3 + score(r.tags.join(' '), q) + score(r.ing.map((i) => ING[i.id]?.name + ' ' + ING[i.id]?.zh).join(' '), q) }))
+  const recipes = RECIPES.map((r) => ({ r, s: score(both(r.name), q) * 3 + score(r.tags.map(both).join(' '), q) + score(r.ing.map((i) => both(ING[i.id]?.name || '') + ' ' + ING[i.id]?.zh).join(' '), q) }))
     .filter((x) => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 8).map((x) => x.r);
-  const screens = SCREENS.filter(([n, , , k]) => score(n + ' ' + k, q) > 0).slice(0, 4);
-  const tips = TIPS.filter((t) => score(t.title + ' ' + t.body, q) > 0).slice(0, 4);
+  const screens = SCREENS.filter(([n, , , k]) => score(both(n) + ' ' + k, q) > 0).slice(0, 4);
+  const tips = TIPS.filter((t) => score(both(t.title) + ' ' + both(t.body), q) > 0).slice(0, 4);
   const foods = searchLocal(q).slice(0, 4);
   return { screens, recipes, foods, tips };
 }
