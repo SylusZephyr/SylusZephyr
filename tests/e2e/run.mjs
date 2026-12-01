@@ -255,8 +255,10 @@ for (const loc of ['zh', 'ur']) {
 }
 
 // Runs as the phone app would: a Capacitor shell with no plugins, so nothing is really scheduled.
-await test('Meal search results are translated (food names, calories, portions)', async (p) => {
+await test('Search results are translated: meal search and app-wide search', async (p) => {
   // The language crawl never types a query, so search results need their own check.
+  // Online results are other people's product names, so only built-in results are checked.
+  await p.route('**/*openfoodfacts.org/**', (r) => r.abort());
   for (const locale of ['zh', 'ur']) {
     await ready(p, { locale });
     await go(p, 'today'); await p.click('#screen [data-logmeal]'); await p.waitForSelector('.sheet #food-q');
@@ -266,6 +268,13 @@ await test('Meal search results are translated (food names, calories, portions)'
       await p.waitForFunction((b) => { const r = document.querySelector('#food-res'); return r.innerHTML !== b && r.querySelector('[data-food]'); }, before);
       await p.waitForTimeout(150);
       assert.deepEqual(await untranslated(p), [], `${locale} "${q}"`);
+    }
+    await clear(p);
+    // App-wide search: headings, recipe and food lines.
+    await go(p, 'today'); await p.click('#screen [data-search]'); await p.waitForSelector('.sheet #gs-q');
+    for (const q of ['chicken', 'egg', 'sleep', 'coffee']) {
+      await p.fill('#gs-q', q); await p.waitForTimeout(450);
+      assert.deepEqual(await untranslated(p), [], `${locale} search "${q}"`);
     }
     await clear(p);
   }
