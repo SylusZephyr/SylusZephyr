@@ -1,5 +1,10 @@
 # Changelog
 
+## 7.10.0
+- Search works in Chinese and Urdu: type in the language you read and recipes, foods, screens and tips come up. Before, Urdu searches found nothing.
+- Search results are translated: all 92 built-in foods and their portions, recipe times and calories, and the section headings. Meals logged from search are translated on Today and Track too.
+- Foods without a photo show a meal icon instead of an empty box.
+
 ## 7.9.0
 - Urdu: the whole app mirrors right to left. On desktop the sidebar moves to the right; recipe buttons, badges, step numbers and switches follow.
 - Doctor summary: "Days logged" counts only days with something recorded, and empty Weight and Questions sections say so.
