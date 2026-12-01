@@ -140,8 +140,12 @@ export function mealSheet(onDone, preset = {}) {
           <div class="grow min0"><div class="ellipsis fw7">${UI.esc(f.name)}</div><div class="muted small ellipsis">${f.brand ? `<span>${UI.esc(f.brand)}</span> · ` : ''}<span>${forPortion(f, f.portionG).kcal} kcal</span> · <span>${UI.esc(f.portionLabel)}</span></div></div>
           <span class="pill ${f.source === 'Revive' ? 'amber' : 'blue'}">${f.source === 'Revive' ? 'Built-in' : 'Online'}</span></button>`;
         const paint = (loading) => {
-          res.innerHTML = found.length ? found.map(row).join('') + (loading ? '<p class="tiny muted mt8">Searching online…</p>' : '') : (q.value.trim() ? (loading ? '<p class="small muted">Searching…</p>' : '<p class="small muted">No match — use a quick size or custom below.</p>') : '');
-          rest.style.display = q.value.trim() ? 'none' : '';
+          const term = q.value.trim(); const none = term && !found.length && !loading;
+          // Nothing found: say why when offline, and show the quick sizes and custom entry right here (no dead end).
+          const why = navigator.onLine ? 'No match. Log it with a quick size or as your own meal below.' : 'You’re offline, so packaged foods can’t be looked up. Log it with a quick size or as your own meal below.';
+          res.innerHTML = found.length ? found.map(row).join('') + (loading ? '<p class="tiny muted mt8">Searching online…</p>' : '') : (term ? (loading ? '<p class="small muted">Searching…</p>' : `<p class="small muted">${why}</p>`) : '');
+          rest.style.display = term && !none ? 'none' : '';
+          const cn = /** @type {HTMLInputElement} */ (sh.querySelector('#cust-name')); if (none && !cn.value) cn.value = term;
           res.querySelectorAll('[data-food]').forEach((b) => b.onclick = () => portion(found[+b.dataset.food]));
         };
         q.addEventListener('input', () => {
