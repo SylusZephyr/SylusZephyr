@@ -1,5 +1,12 @@
 # Changelog
 
+## 7.8.0
+- Meal plan: "To buy" and the shopping-list button cover today and the days left, not days already gone. The button says what it adds ("Add 35 to list") and skips items already on the list.
+- Reminders are listed in the order they happen in your day, in the app, the calendar file and on the phone.
+- Weekly check-in and weight charts say to check in or weigh in once a week, instead of asking you to log a few days.
+- Chinese and Urdu: every weekly challenge, the weekly review's focus and all pop-up messages (items added, meal logged, removed, level up) are translated.
+- Train: days still to come fade only their marker, so the day names stay readable.
+
 ## 7.7.0
 - Recipes: the steps come straight after the ingredients. Variations and your rating follow.
 - Track: calorie and protein bars show each day's number, and screen readers hear a one-line summary of each chart.
