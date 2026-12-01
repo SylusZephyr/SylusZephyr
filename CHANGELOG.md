@@ -1,5 +1,8 @@
 # Changelog
 
+## 7.18.0
+- Cook mode timer keeps real time when you switch apps or lock the phone, and on Android and iOS an alert fires when it ends even if the app is in the background.
+
 ## 7.17.0
 - Lab results outside the typical range are tagged "Below / Above typical range" in Medical and marked in the doctor summary (blood pressure checks both numbers). Lab names are translated.
 - An empty doctor visit can't be saved, and visit and lab dates can't be in the future.
