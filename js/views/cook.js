@@ -9,6 +9,7 @@ import * as Pr from '../prayer.js';
 import { PHOTOS } from '../data/photos.js';
 import { morph } from '../morph.js';
 import { tr } from '../i18n.js';
+import * as Native from '../native.js';
 
 const filt = { feel: null, mins: null, budget: null, slot: null, q: '', cat: 'all' };
 
@@ -206,7 +207,7 @@ function shopView() {
 
 // ---------- Cook mode ----------
 function cookMode(r, rerender) {
-  let i = 0; let remaining = 0; let iv = null; let running = false;
+  let i = 0; let remaining = 0; let iv = null; let running = false; let endAt = 0;
   UI.fullscreen(`<div class="cookmode">
     <div class="row between"><button class="icon-btn" data-x>${UI.ICON.close}</button><b class="ellipsis maxw60p">${r.emoji} ${UI.esc(r.name)}</b><div class="w40"></div></div>
     <div class="progress">${r.steps.map(() => '<i></i>').join('')}</div>
@@ -216,7 +217,18 @@ function cookMode(r, rerender) {
     onMount: (w, close) => {
       const bars = [...w.querySelectorAll('.progress i')];
       let wake = null; try { navigator.wakeLock?.request('screen').then((l) => { wake = l; }).catch(() => {}); } catch (e) {}
-      const stop = () => { clearInterval(iv); running = false; };
+      // The countdown runs from an end time, not from ticks: a phone in the background or locked slows
+      // or pauses intervals, which made a 5-minute timer run late. A native alert covers the locked phone.
+      const left = () => Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+      const tick = () => {
+        if (!running) return;
+        remaining = left(); const t = w.querySelector('.timer'); if (t) t.textContent = fmtT(remaining);
+        if (remaining <= 0) { stop(); UI.ding('level'); UI.haptic(400); UI.toast('Timer done!', ''); paintTimer(); }
+      };
+      const stop = () => {
+        if (running) remaining = left();
+        clearInterval(iv); running = false; document.removeEventListener('visibilitychange', tick); Native.cancelTimer();
+      };
       const paintTimer = () => {
         const s = r.steps[i]; const el = w.querySelector('#cm-timer');
         if (!s.timer) { el.innerHTML = ''; return; }
@@ -225,11 +237,10 @@ function cookMode(r, rerender) {
         el.querySelector('[data-tr]').onclick = () => { stop(); remaining = s.timer; paintTimer(); };
       };
       const start = () => {
-        running = true; clearInterval(iv);
-        iv = setInterval(() => {
-          remaining--; const t = w.querySelector('.timer'); if (t) t.textContent = fmtT(Math.max(0, remaining));
-          if (remaining <= 0) { stop(); UI.ding('level'); UI.haptic(400); UI.toast('Timer done!', ''); paintTimer(); }
-        }, 1000);
+        if (remaining <= 0) return;
+        running = true; endAt = Date.now() + remaining * 1000; clearInterval(iv);
+        iv = setInterval(tick, 500); document.addEventListener('visibilitychange', tick);
+        Native.scheduleTimer(new Date(endAt), tr('Timer done!'), `${tr(r.name)} · ${tr(r.steps[i].t)}`);
       };
       const show = () => {
         stop(); const s = r.steps[i]; remaining = s.timer || 0;
