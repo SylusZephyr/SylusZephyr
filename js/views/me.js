@@ -17,7 +17,7 @@ import * as Progress from '../progress.js';
 import * as Region from '../region.js';
 import * as Sh from './shared.js';
 import { APP_VERSION } from '../config.js';
-import { LANGUAGES, locale, setLocale } from '../i18n.js';
+import { LANGUAGES, locale, setLocale, tr } from '../i18n.js';
 
 const LABS = [
   { name: 'Testosterone (morning, total)', unit: 'nmol/L', ref: '~8.6–29' },
@@ -502,9 +502,17 @@ export function bind(root, parts, { rerender }) {
       else Lock.setupSheet(rerender);
     };
     root.querySelector('[data-saveprofile]').onclick = () => {
-      const p = st.profile; p.name = root.querySelector('#p-name').value.trim(); p.age = +root.querySelector('#p-age').value || p.age;
-      p.heightCm = +root.querySelector('#p-h').value || p.heightCm; p.waterGoalMl = +root.querySelector('#p-w').value || p.waterGoalMl;
-      p.weeklyBudget = +root.querySelector('#p-b').value || p.weeklyBudget; p.startKg = +root.querySelector('#p-s').value || p.startKg;
+      // These numbers set the calorie, protein and fluid targets, so a typo must not be saved.
+      /** @type {[string, string, string, number, number][]} */
+      const fields = [['#p-age', 'age', 'Age', 13, 100], ['#p-h', 'heightCm', 'Height (cm)', 120, 230], ['#p-w', 'waterGoalMl', 'Water goal (ml)', 500, 5000],
+        ['#p-b', 'weeklyBudget', 'Weekly food budget (¥)', 0, 10000], ['#p-s', 'startKg', 'Start weight (kg)', 30, 200]];
+      const vals = {};
+      for (const [sel, key, label, lo, hi] of fields) {
+        const el = /** @type {HTMLInputElement} */ (root.querySelector(sel)); const v = el.value.trim() === '' ? NaN : +el.value;
+        if (!Number.isFinite(v) || v < lo || v > hi) { UI.toast(`${tr(label)}: ${tr(`Allowed: ${lo}–${hi}`)}`, ''); el.focus(); return; }
+        vals[key] = v;
+      }
+      const p = st.profile; p.name = root.querySelector('#p-name').value.trim(); Object.assign(p, vals);
       S.save(); UI.toast('Profile saved', ''); rerender();
     };
     root.querySelector('[data-errlog]')?.addEventListener('click', () => errorLogSheet(rerender));
