@@ -351,6 +351,20 @@ await test('Lab results outside the typical range are flagged; empty or future e
   assert.equal(await p.evaluate(() => window.__revive.S.get().medical.visits.length), 1);
 });
 
+await test('Cook mode timer keeps real time when the app is in the background', async (p) => {
+  await p.clock.install({ time: new Date('2026-12-01T12:00:00') });
+  await ready(p);
+  await go(p, 'cook/r/egg_paratha'); await p.click('#screen >> text=Start cooking'); await p.waitForSelector('[data-tt]');
+  const first = await p.evaluate(() => document.querySelector('.timer').textContent);
+  await p.click('[data-tt]');
+  // A throttled tab or locked phone: five minutes pass, but the interval gets to run only once.
+  await p.clock.fastForward(300000); await p.waitForTimeout(100);
+  const r = await p.evaluate(() => ({ timer: document.querySelector('.timer')?.textContent, button: document.querySelector('[data-tt]')?.textContent }));
+  assert.equal(first, '5:00');
+  assert.equal(r.timer, '0s', `timer fell behind real time: ${r.timer}`);
+  assert.equal(r.button, 'Start timer', 'the timer stopped when it ran out');
+});
+
 await test('Doctor summary counts only days with something logged, and says so when a section is empty', async (p) => {
   await ready(p);
   // Opening the app on a day creates it empty; two such days plus one with breakfast ticked.

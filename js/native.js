@@ -94,6 +94,16 @@ export async function scheduleTimed(items) {
   return list.length;
 }
 
+// Cook-mode timer: one alert at the moment it ends, so it rings with the phone locked or the app
+// in the background. Its own id, apart from reminders and prayer alerts.
+const TIMER_ID = BASE_ID + 400;
+/** @param {Date} at @param {string} title @param {string} body */
+export async function scheduleTimer(at, title, body) {
+  const N = plug('LocalNotifications'); if (!N) return;
+  try { await N.cancel({ notifications: [{ id: TIMER_ID }] }); await N.schedule({ notifications: [{ id: TIMER_ID, title, body, schedule: { at, allowWhileIdle: true }, extra: { route: 'cook' } }] }); } catch (e) {}
+}
+export async function cancelTimer() { const N = plug('LocalNotifications'); if (N) try { await N.cancel({ notifications: [{ id: TIMER_ID }] }); } catch (e) {} }
+
 export function onNotificationTap(cb) {
   const N = plug('LocalNotifications'); if (!N) return;
   N.addListener('localNotificationActionPerformed', (e) => cb(e?.notification?.extra?.route || 'today')).catch?.(() => {});
