@@ -234,6 +234,25 @@ await test('stylesheet: one rule per selector, no unused classes', async () => {
   assert.deepEqual(unused, [], 'styled but never used');
 });
 
+await test('every toast is in the catalog or built from translated parts', async () => {
+  // Toasts come and go on timers, so the e2e language crawl rarely sees them. A toast is
+  // translated as one string with its numbers as #, so a name inside one must go through tr().
+  const { readdirSync, readFileSync } = await import('node:fs');
+  const zh = (await import('../js/locales/zh.js')).default;
+  const files = [...readdirSync(new URL('../js/', import.meta.url)).filter((f) => f.endsWith('.js')), ...readdirSync(new URL('../js/views/', import.meta.url)).map((f) => 'views/' + f)];
+  const missing = [];
+  for (const f of files) {
+    const src = readFileSync(new URL('../js/' + f, import.meta.url), 'utf8');
+    for (const [, call] of src.matchAll(/\b(?:undoToast|toast)\(([`'"][^\n]*)/g)) {
+      if (call.startsWith('`${tr(')) continue;
+      const lit = call.match(/^`[^`]*`|^'(?:[^'\\]|\\.)*'|^"[^"]*"/)?.[0]; if (!lit) continue;
+      const key = lit.slice(1, -1).replace(/\$\{[^}]*\}/g, '0').replace(/\\'/g, "'").replace(/\d+(?:[.,]\d+)?/g, '#').replace(/\p{Extended_Pictographic}\uFE0F?/gu, '').replace(/\s{2,}/g, ' ').trim();
+      if (/[A-Za-z]/.test(key) && !(key in zh)) missing.push(`${f}: ${key}`);
+    }
+  }
+  assert.deepEqual(missing, []);
+});
+
 await test('bar charts print each value and give screen readers a summary', async () => {
   const { barChart } = await import('../js/charts.js');
   const svg = barChart([{ y: 750, label: 'M' }, { y: 0, label: 'T' }, { y: 1240, label: 'W' }], { values: true, name: 'Calories · 7 days' });
