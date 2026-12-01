@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.13.0
+- Meal search that finds nothing is no longer a dead end: quick sizes and custom entry appear right there, your search text becomes the meal name, and offline it says packaged foods need a connection.
+- Track › Body shows one weight rate (the 6-week trend) instead of two different ones, and labels it against the 0.1–0.25 kg/week target honestly.
+
 ## 7.12.0
 - Forgot to log a meal yesterday? Track › Food now steps back up to a week: log, edit or delete meals on any of those days.
 - Night: Today no longer offers to log last night before the night is over (right after the 4 AM day change), and the wind-down card says when bedtime has passed.
