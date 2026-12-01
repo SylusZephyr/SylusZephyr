@@ -173,16 +173,19 @@ function sleep() {
 function body() {
   const st = S.get(); const ws = [...st.weights].sort((a, b) => a.date.localeCompare(b.date));
   const pts = ws.map((w) => ({ y: w.kg, label: S.prettyDate(w.date, { day: 'numeric', month: 'short' }) }));
-  const first = ws[0]; const last = ws.at(-1);
-  const weeks = first && last ? Math.max(1, S.daysBetween(first.date, last.date) / 7) : 1;
-  const rate = first && last && ws.length > 1 ? (last.kg - first.kg) / weeks : null;
+  const last = ws.at(-1);
+  // One rate for the whole card: the same 6-week trend the goal date uses.
+  const rate = weightTrend()?.perWeek ?? null;
+  const pace = rate == null ? null : rate > 0.4 ? ['var(--amber)', 'faster than planned — fine, but no need to push']
+    : rate > 0.25 ? ['var(--green)', 'a bit above the 0.1–0.25 target — fine'] : rate >= 0.1 ? ['var(--green)', 'right on track (0.1–0.25 target)']
+    : rate >= 0.05 ? ['var(--muted)', 'climbing slowly — a little more food helps'] : ['var(--muted)', 'flat — add a daily shake'];
   const toGoal = last ? Math.max(0, st.profile.goalKgMin - last.kg) : null;
   const bmi = last ? last.kg / ((st.profile.heightCm / 100) ** 2) : null;
   return `
   <div class="card"><div class="stats"><div class="stat"><b>${last ? last.kg.toFixed(1) : '—'}<small> kg</small></b><span>Now</span></div><div class="stat"><b>${bmi ? bmi.toFixed(1) : '—'}</b><span>BMI</span></div><div class="stat"><b>${toGoal != null ? toGoal.toFixed(1) : '—'}<small> kg</small></b><span>To ${st.profile.goalKgMin} kg</span></div></div></div>
   <div class="card"><div class="kicker">Weight · goal zone ${st.profile.goalKgMin}–${st.profile.goalKgMax} kg</div>${C.lineChart(pts, { band: [st.profile.goalKgMin, st.profile.goalKgMax], unit: '', empty: 'Weigh in once a week and your trend starts here.' })}
     ${etaLine()}
-    <p class="small mt8" style="color:${rate == null ? 'var(--muted)' : rate > 0.4 ? 'var(--amber)' : rate >= 0.05 ? 'var(--green)' : 'var(--muted)'}">${rate == null ? 'Weigh in weekly to see your trend.' : `<span>${rate >= 0 ? '+' : '−'}${Math.abs(rate).toFixed(2)} kg/week</span> · <span>${rate > 0.4 ? 'faster than planned — fine, but no need to push' : rate >= 0.05 ? 'right on track (0.1–0.25 target)' : 'flat — add a daily shake'}</span>`}</p></div>
+    <p class="small mt8" style="color:${pace ? pace[0] : 'var(--muted)'}">${rate == null ? 'Weigh in weekly to see your trend.' : `<span>${rate >= 0 ? '+' : '−'}${Math.abs(rate).toFixed(2)} kg/week</span> · <span>${pace[1]}</span>`}</p></div>
   <button class="btn primary block" data-weigh>Weigh in</button>
   <div class="card mt12"><div class="kicker">History</div>${ws.length ? [...ws].reverse().map((w) => `<div class="list-item"><div class="grow"><b>${w.kg.toFixed(1)} kg</b><div class="muted small">${S.prettyDate(w.date)}</div></div><button class="icon-btn" data-delw="${w.date}">${UI.ICON.trash}</button></div>`).join('') : UI.emptyState({ icon: 'scale', title: 'No weigh-ins yet', body: 'Weigh in once a week, same time of day, to see your trend.' })}</div>`;
 }
