@@ -385,6 +385,29 @@ await test('Train: moving the program week keeps the plan advancing every week a
   assert.equal(await week(), '9');
 });
 
+await test('Train: undoing a walk takes back its points, the outdoors tick and a level-up; control practice needs a choice', async (p) => {
+  await p.clock.install({ time: new Date('2026-12-04T12:00:00') }); // a Friday
+  await ready(p);
+  // Cleared for exercise at level 1 (10 min a day), on target Monday to Thursday: today's walk is the fifth day.
+  await p.evaluate(() => { const S = window.__revive.S; const st = S.get(); st.medical.exerciseCleared = true; st.walkPlan = { level: 1, weeks: {} };
+    for (let i = 0; i < 4; i++) S.day(S.addDays(S.weekKey(), i)).walkMin = 20;
+    const d = S.day(); d.walkMin = 0; d.checks.outdoors = false; S.saveNow(); });
+  const xp0 = await p.evaluate(() => window.__revive.S.get().game.xp);
+  await go(p, 'train'); await p.click('[data-walk="10"]');
+  const mid = await p.evaluate(() => ({ level: window.__revive.S.get().walkPlan.level, out: window.__revive.S.day().checks.outdoors }));
+  assert.equal(mid.level, 2, 'five days on target should level up'); assert.equal(mid.out, true);
+  await p.click('[data-undo]'); await p.waitForTimeout(100);
+  const r = await p.evaluate(() => { const S = window.__revive.S; const st = S.get(); return { level: st.walkPlan.level, out: !!S.day().checks.outdoors, xp: st.game.xp, min: S.day().walkMin, weeks: Object.keys(st.walkPlan.weeks).length }; });
+  assert.deepEqual(r, { level: 1, out: false, xp: xp0, min: 0, weeks: 0 });
+  // Control practice: saving with nothing chosen logs nothing.
+  await p.click('[data-control]'); await p.waitForSelector('.sheet [data-save]');
+  await p.click('.sheet [data-save]');
+  assert.equal(await p.evaluate(() => window.__revive.S.get().pf.control.length), 0);
+  await p.click('[data-scale="cyc"] button >> nth=2'); await p.click('.sheet [data-save]');
+  const c = await p.evaluate(() => window.__revive.S.get().pf.control);
+  assert.equal(c.length, 1); assert.equal(c[0].cycles, 3);
+});
+
 await test('Doctor summary counts only days with something logged, and says so when a section is empty', async (p) => {
   await ready(p);
   // Opening the app on a day creates it empty; two such days plus one with breakfast ticked.

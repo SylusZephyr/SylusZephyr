@@ -494,6 +494,7 @@ export default {
 "Chili-yogurt sauce": "مرچ دہی کی ساس",
 "Chocolate Banana Baked Oats": "چاکلیٹ کیلا بیکڈ جئی",
 "Chongqing 重庆": "چونگ چنگ",
+"Choose how many cycles you completed": "مکمل کیے گئے چکروں کی تعداد منتخب کریں",
 "Choose “Show prayer times” or “Not now”": "“نماز کے اوقات دکھائیں” یا “ابھی نہیں” منتخب کریں",
 "Chop herbs very finely (or pound in a bag). Mix with yogurt, garlic-ginger, lemon, chili and salt.": "جڑی بوٹیاں بہت باریک کاٹیں (یا تھیلی میں کوٹیں)۔ دہی، لہسن ادرک، لیموں، مرچ اور نمک ملائیں۔",
 "Chop nuts finely (bag + rolling pin works). Mash everything together with a fork.": "میوے باریک کاٹیں (تھیلی + بیلن کام کرتا ہے)۔ سب کچھ کانٹے سے ملا کر مسلیں۔",
