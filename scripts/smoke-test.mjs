@@ -212,6 +212,21 @@ await test('the next reminder is the earliest one still to come', async () => {
 
 // CSS stays one implementation per component: no selector is defined twice in the same
 // context (a later "override" copy is how styles drift), and no class is styled that nothing uses.
+await test('stylesheet: layout mirrors in right-to-left languages', async () => {
+  // Urdu runs right to left. A one-sided left/right (margin-left, a left-anchored badge) stays
+  // put when the page flips; inset-inline-*, margin-inline-* and friends flip with it.
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../css/app.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const bad = [];
+  for (const [, sel, body] of css.matchAll(/([^{};]+)\{([^{}]*)\}/g)) {
+    const decl = Object.fromEntries([...body.matchAll(/(?:^|;)\s*([a-z-]+)\s*:\s*([^;]+)/g)].map((m) => [m[1], m[2].trim()]));
+    for (const [l, r] of [['left', 'right'], ['margin-left', 'margin-right'], ['padding-left', 'padding-right'], ['border-left', 'border-right']]) {
+      if ((l in decl || r in decl) && decl[l] !== decl[r]) bad.push(`${sel.trim()} { ${l in decl ? l : r} }`);
+    }
+  }
+  assert.deepEqual(bad, []);
+});
+
 await test('stylesheet: one rule per selector, no unused classes', async () => {
   const { readFileSync, readdirSync } = await import('node:fs');
   const css = readFileSync(new URL('../css/app.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
