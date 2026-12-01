@@ -200,6 +200,7 @@ function controlSheet(rerender) {
       let cyc = null, ctl = null;
       sh.querySelectorAll('[data-scale] button').forEach((b) => b.onclick = () => { const n = b.parentElement.dataset.scale; if (n === 'cyc') cyc = +b.dataset.v + 1; else ctl = +b.dataset.v + 1; b.parentElement.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); });
       sh.querySelector('[data-save]').onclick = (ev) => {
+        if (cyc == null) { UI.toast('Choose how many cycles you completed', ''); return; }
         const st = S.get(); st.pf.control = st.pf.control || []; st.pf.control.push({ date: S.dayKey(), cycles: cyc, control: ctl });
         S.save(); G.award('control_practice', 25, ev); close(); rerender();
       };
@@ -215,7 +216,15 @@ export function bind(root, _, { rerender }) {
   root.querySelectorAll('[data-wk]').forEach((b) => b.onclick = () => { st.pf.weekShift = Math.max(1, Math.min(12, pfWeek() + +b.dataset.wk)) - autoWeek(st.pf.sessions); S.save(); rerender(); });
   root.querySelectorAll('[data-walk]').forEach((b) => b.onclick = (ev) => {
     const m = +b.dataset.walk; const d = S.day(); d.walkMin = (d.walkMin || 0) + m; st.walks = st.walks || []; st.walks.push({ date: S.dayKey(), min: m });
-    S.save(); G.award(`walk_${st.walks.length}`, 10 + m, ev); if (!d.checks.outdoors) G.setEssential('outdoors', true, ev); checkWalkLevel(); rerender();
-    UI.undoToast(`Walk logged · ${d.walkMin} min today`, () => { d.walkMin = Math.max(0, d.walkMin - m); st.walks.pop(); S.save(); rerender(); }, 4000);
+    // Undo puts back everything this tap changed: points, the outdoors essential and a level-up.
+    const xpKey = `walk_${st.walks.length}`; const hadOutdoors = !!d.checks.outdoors;
+    const plan = st.walkPlan ? { level: st.walkPlan.level, weeks: { ...st.walkPlan.weeks } } : null;
+    S.save(); G.award(xpKey, 10 + m, ev); if (!hadOutdoors) G.setEssential('outdoors', true, ev); checkWalkLevel(); rerender();
+    UI.undoToast(`Walk logged · ${d.walkMin} min today`, () => {
+      d.walkMin = Math.max(0, d.walkMin - m); st.walks.pop(); G.revoke(xpKey);
+      if (!hadOutdoors) G.setEssential('outdoors', false);
+      if (plan) st.walkPlan = plan;
+      S.save(); rerender();
+    }, 4000);
   });
 }
