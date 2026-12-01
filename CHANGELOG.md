@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.11.0
+- Edit a logged meal: tap it on Track › Food to fix the name, calories, protein, time or which meal it was.
+- Impossible numbers are refused instead of saved: a custom meal needs 1–5000 kcal (a blank one used to log 500, a negative one lowered the day), and profile numbers and the onboarding weight are checked against sensible ranges.
+
 ## 7.10.0
 - Search works in Chinese and Urdu: type in the language you read and recipes, foods, screens and tips come up. Before, Urdu searches found nothing.
 - Search results are translated: all 92 built-in foods and their portions, recipe times and calories, and the section headings. Meals logged from search are translated on Today and Track too.
