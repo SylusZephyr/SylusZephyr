@@ -188,6 +188,18 @@ await test('Track: the 6-month heatmap and its "% of days active" agree', async 
   assert.match(r.caption, /^93% of days active/, r.caption);
 });
 
+await test('How you feel: saving with nothing chosen awards nothing; a rating awards once', async (p) => {
+  await ready(p);
+  const xp = () => p.evaluate(() => window.__revive.S.get().game.xp);
+  await go(p, 'track'); const start = await xp();
+  await p.click('#screen [data-journal]'); await p.waitForSelector('.sheet'); await p.click('#en-save'); await p.waitForTimeout(300);
+  assert.equal(await xp(), start, 'empty save');
+  await p.click('#screen [data-journal]'); await p.waitForSelector('.sheet');
+  await p.click('.sheet [data-scale="energy"] button >> nth=3'); await p.click('#en-save'); await p.waitForTimeout(300);
+  assert.equal(await xp(), start + 10);
+  assert.equal(await p.evaluate(() => window.__revive.S.day().energy), 3);
+});
+
 await test('Doctor summary counts only days with something logged, and says so when a section is empty', async (p) => {
   await ready(p);
   // Opening the app on a day creates it empty; two such days plus one with breakfast ticked.
