@@ -70,19 +70,28 @@ export function t(key, vars) {
 // Walk a subtree and translate text nodes and user-facing attributes in place.
 const SKIP = 'script, style, svg, textarea, [data-no-tr], .chart';
 const ATTRS = ['placeholder', 'aria-label', 'title'];
-export function translateTree(root) {
-  if (!catalog || !root) return;
+// A document meant for someone else (the doctor summary) carries data-doc-lang and is translated into
+// its own language: the screen pass skips it, and translateDoc() runs this with that language's catalog.
+/** @param {Node | null} root */
+export function translateTree(root, cat = catalog, skip = SKIP + ', [data-doc-lang]') {
+  if (!cat || !root) return;
+  const tr = translator(cat);
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
   for (const n of nodes) {
     const raw = n.nodeValue; if (!raw || !/[A-Za-z]/.test(raw)) continue;
-    if (n.parentElement?.closest(SKIP)) continue;
+    if (n.parentElement?.closest(skip)) continue;
     const trimmed = raw.replace(/\s+/g, ' ').trim(); const out = tr(trimmed);
     if (out !== trimmed) n.nodeValue = raw.match(/^\s*/)[0] + out + raw.match(/\s*$/)[0];
   }
-  root.querySelectorAll?.('[placeholder],[aria-label],[title]').forEach((el) => {
+  /** @type {ParentNode} */ (root).querySelectorAll?.('[placeholder],[aria-label],[title]').forEach((el) => {
     for (const a of ATTRS) { const v = el.getAttribute(a); if (v && /[A-Za-z]/.test(v)) { const o = tr(v.trim()); if (o !== v.trim()) el.setAttribute(a, o); } }
   });
+}
+/** Translate a document into its own language (English needs nothing). @param {Node} root @param {string} code */
+export async function translateDoc(root, code) {
+  if (code === 'en' || !LANGUAGES.some((l) => l.code === code)) return;
+  try { translateTree(root, (await import(`./locales/${code}.js`)).default, SKIP); } catch (e) {}
 }
 
 const nf = new Intl.NumberFormat(locale === 'ur' ? 'en' : locale);
