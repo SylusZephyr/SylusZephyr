@@ -281,6 +281,18 @@ await test('Meal search with no match is not a dead end, and says when you are o
   assert.equal(r.name, 'snickers', 'the search text becomes the custom meal name');
 });
 
+await test('Track › Body: one weight rate on the card, and its label matches the target band', async (p) => {
+  await ready(p);
+  await p.evaluate(() => { const S = window.__revive.S; const k = (n) => S.addDays(S.dayKey(), -n);
+    S.get().weights = [[35, 61.2], [28, 61.6], [21, 62], [14, 61.8], [7, 62.5]].map(([n, kg]) => ({ date: k(n), kg })); S.saveNow(); });
+  await go(p, 'track'); await p.click('#screen [data-tab="body"]'); await p.waitForTimeout(300);
+  const t = await p.evaluate(() => document.querySelector('#screen').innerText);
+  const rates = [...t.matchAll(/([+−-]?\d+\.\d+) kg\/week/g)].map((m) => Math.abs(parseFloat(m[1].replace('−', '-'))));
+  assert.ok(rates.length >= 2, t);
+  assert.ok(rates.every((r) => r === rates[0]), `rates differ: ${rates}`);
+  assert.ok(rates[0] > 0.25 && !/right on track/.test(t), 'a rate above 0.25 is not "right on track"');
+});
+
 await test('Doctor summary counts only days with something logged, and says so when a section is empty', async (p) => {
   await ready(p);
   // Opening the app on a day creates it empty; two such days plus one with breakfast ticked.
