@@ -103,8 +103,8 @@ export function mealSheet(onDone, preset = {}) {
         // Food search
         const q = sh.querySelector('#food-q'), res = sh.querySelector('#food-res'), rest = sh.querySelector('#meal-rest');
         let found = [], timer = null, seq = 0;
-        const row = (f, i) => `<button class="rwide" data-food="${i}"><div class="thumb thumb-sm">${f.image ? `<img src="${UI.esc(f.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" class="img-cover">` : f.e}</div>
-          <div class="grow min0"><div class="ellipsis fw7">${UI.esc(f.name)}</div><div class="muted small ellipsis">${f.brand ? UI.esc(f.brand) + ' · ' : ''}${forPortion(f, f.portionG).kcal} kcal · ${UI.esc(f.portionLabel)}</div></div>
+        const row = (f, i) => `<button class="rwide" data-food="${i}"><div class="thumb thumb-sm">${f.image ? `<img src="${UI.esc(f.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" class="img-cover">` : UI.ICON.meal.replace("<svg", "<svg width=\"22\" height=\"22\" class=\"faint\"")}</div>
+          <div class="grow min0"><div class="ellipsis fw7">${UI.esc(f.name)}</div><div class="muted small ellipsis">${f.brand ? `<span>${UI.esc(f.brand)}</span> · ` : ''}<span>${forPortion(f, f.portionG).kcal} kcal</span> · <span>${UI.esc(f.portionLabel)}</span></div></div>
           <span class="pill ${f.source === 'Revive' ? 'amber' : 'blue'}">${f.source === 'Revive' ? 'Built-in' : 'Online'}</span></button>`;
         const paint = (loading) => {
           res.innerHTML = found.length ? found.map(row).join('') + (loading ? '<p class="tiny muted mt8">Searching online…</p>' : '') : (q.value.trim() ? (loading ? '<p class="small muted">Searching…</p>' : '<p class="small muted">No match — use a quick size or custom below.</p>') : '');
