@@ -229,6 +229,20 @@ await test('Impossible numbers are refused: custom meal calories and profile', a
   assert.equal(await p.locator('#ob-kg').count(), 0);
 });
 
+await test('A logged meal can be edited from Track: portion, slot and time', async (p) => {
+  await ready(p);
+  await p.evaluate(() => { const S = window.__revive.S; S.day().meals.push({ id: 'em1', slot: 'snack', name: 'Egg paratha', kcal: 620, protein: 28, time: '10:40' }); S.saveNow(); });
+  await go(p, 'track'); await p.click('#screen .seg [data-tab="food"]').catch(() => {}); await p.waitForSelector('#screen [data-editmeal="em1"]');
+  await p.click('#screen [data-editmeal="em1"]'); await p.waitForSelector('.sheet #em-kcal');
+  await p.fill('#em-kcal', '-1'); await p.click('#em-save'); await p.waitForTimeout(200);
+  assert.ok(await p.locator('.sheet #em-kcal').count(), 'saved an impossible value');
+  await p.fill('#em-kcal', '450'); await p.fill('#em-p', '20'); await p.fill('#em-time', '09:15'); await p.click('.sheet [data-emslot="breakfast"]');
+  await p.click('#em-save'); await p.waitForTimeout(300);
+  const m = await p.evaluate(() => window.__revive.S.day().meals.find((x) => x.id === 'em1'));
+  assert.deepEqual([m.name, m.kcal, m.protein, m.time, m.slot], ['Egg paratha', 450, 20, '09:15', 'breakfast']);
+  assert.equal(await p.evaluate(() => !!window.__revive.S.day().checks.breakfast), true, 'breakfast essential ticked');
+});
+
 await test('Doctor summary counts only days with something logged, and says so when a section is empty', async (p) => {
   await ready(p);
   // Opening the app on a day creates it empty; two such days plus one with breakfast ticked.
