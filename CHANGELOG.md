@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.14.0
+- Weekly check-in: after each part, the list comes back with what's left, so all four take one trip instead of four. It never opens over a safety note.
+- Monthly recap counts from the first day you used the app that month: a start on the 24th reads "7 of 7", not "7 of 30".
+
 ## 7.13.0
 - Meal search that finds nothing is no longer a dead end: quick sizes and custom entry appear right there, your search text becomes the meal name, and offline it says packaged foods need a connection.
 - Track › Body shows one weight rate (the 6-week trend) instead of two different ones, and labels it against the 0.1–0.25 kg/week target honestly.
