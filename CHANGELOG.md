@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.15.0
+- Small phones: when a row of tabs is wider than the screen (Track on a 320 px phone), the selected tab stays in view.
+- A dark custom accent colour (navy, maroon) is lightened in its own hue so accent links stay readable.
+
 ## 7.14.0
 - Weekly check-in: after each part, the list comes back with what's left, so all four take one trip instead of four. It never opens over a safety note.
 - Monthly recap counts from the first day you used the app that month: a start on the 24th reads "7 of 7", not "7 of 30".
