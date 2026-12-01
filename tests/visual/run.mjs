@@ -53,7 +53,6 @@ const FREEZE_CSS = `
 async function settle(p) {
   await p.addStyleTag({ content: FREEZE_CSS });
   await p.evaluate(() => document.querySelectorAll('.toast').forEach((e) => e.remove()));
-  await p.evaluate(() => /** @type {HTMLElement} */ (document.activeElement)?.blur?.());
   // Wait for fonts and for every image that is in view.
   await p.evaluate(() => document.fonts.ready);
   await p.waitForFunction(() => [...document.images].every((i) => {
@@ -61,6 +60,8 @@ async function settle(p) {
     return !inView || i.complete;
   }), null, { timeout: 5000 }).catch(() => {});
   await p.waitForTimeout(150);
+  // Last, so a sheet that focuses its field after opening can't race it: focus rings are not compared.
+  await p.evaluate(() => /** @type {HTMLElement} */ (document.activeElement)?.blur?.());
 }
 
 async function open(browser, vp, locale) {
