@@ -29,6 +29,21 @@ const LABS = [
   { name: 'Blood pressure', unit: 'mmHg', ref: '<120/80' }, { name: 'Resting pulse', unit: 'bpm', ref: '60–100' },
 ];
 
+// Whether a result is outside its typical range ('low' / 'high' / null). Only when it's in the test's
+// usual unit: a value in another unit can't be compared. Blood pressure compares both numbers.
+/** @param {{name: string, value: string, unit: string}} l */
+export function labFlag(l) {
+  const def = LABS.find((x) => x.name === l.name); if (!def || l.unit.trim() !== def.unit) return null;
+  const nums = (s) => (s.match(/\d+(?:\.\d+)?/g) || []).map(Number);
+  const v = nums(l.value); const r = nums(def.ref); if (!v.length || !r.length) return null;
+  const cmp = (x, i) => { const ref = def.ref.replace('~', '');
+    if (ref.startsWith('<')) return x > r[i] ? 'high' : null;
+    if (ref.startsWith('>')) return x < r[i] ? 'low' : null;
+    return x < r[0] ? 'low' : x > r[1] ? 'high' : null; };
+  if (def.ref.includes('/')) return v.slice(0, 2).map((x, i) => cmp(x, i)).find(Boolean) || null;
+  return cmp(v[0], 0);
+}
+
 export function render(parts) {
   const sub = parts[0];
   if (sub === 'medical') return medical();
@@ -165,7 +180,7 @@ function medical() {
   <div class="card tight">${m.visits.length ? [...m.visits].reverse().map((v) => `<div class="list-item"><div class="li-ico">${UI.ICON.doctor}</div><div class="grow"><b>${S.prettyDate(v.date)}${v.who ? ' · ' + UI.esc(v.who) : ''}</b><div class="muted small pre-wrap">${UI.esc(v.notes)}</div></div><button class="icon-btn" data-delvisit="${v.id}">${UI.ICON.trash}</button></div>`).join('') : UI.emptyState({ icon: 'doctor', title: 'No visits yet', body: 'Add a visit after you see your doctor, with what they said.' })}</div>
 
   <div class="section-title">Lab results <button class="link" data-addlab>+ Add</button></div>
-  <div class="card tight">${m.labs.length ? [...m.labs].sort((a, b) => b.date.localeCompare(a.date)).map((l) => `<div class="list-item"><div class="li-ico">${UI.ICON.pulse}</div><div class="grow"><b>${UI.esc(l.name)}: ${UI.esc(l.value)} ${UI.esc(l.unit)}</b><div class="muted small">${S.prettyDate(l.date)}${l.ref ? ` · typical ${UI.esc(l.ref)}` : ''}</div></div><button class="icon-btn" data-dellab="${l.id}">${UI.ICON.trash}</button></div>`).join('') : UI.emptyState({ icon: 'pulse', title: 'No lab results yet', body: 'Add results when you get them. Ranges are typical guides — labs differ, your doctor interprets them.' })}</div>
+  <div class="card tight">${m.labs.length ? [...m.labs].sort((a, b) => b.date.localeCompare(a.date)).map((l) => `<div class="list-item"><div class="li-ico">${UI.ICON.pulse}</div><div class="grow"><b><span>${UI.esc(l.name)}</span>: ${UI.esc(l.value)} ${UI.esc(l.unit)}</b><div class="muted small">${S.prettyDate(l.date)}${l.ref ? ` · <span>typical ${UI.esc(l.ref)}</span>` : ''}</div>${labFlag(l) ? `<span class="pill amber mt4">${labFlag(l) === 'low' ? 'Below typical range' : 'Above typical range'}</span>` : ''}</div><button class="icon-btn" data-dellab="${l.id}">${UI.ICON.trash}</button></div>`).join('') : UI.emptyState({ icon: 'pulse', title: 'No lab results yet', body: 'Add results when you get them. Ranges are typical guides — labs differ, your doctor interprets them.' })}</div>
 
   <div class="card"><div class="kicker">Supplements — what’s worth it</div>
     <div class="small lh16">Vitamin D / B12 — if a test or diet suggests a need<br>Iron — only if deficiency is confirmed<br>Zinc — from food (meat, eggs, nuts); avoid high doses<br>Protein powder — optional convenience<br>“Testosterone boosters” — avoid unverified products<br>Sildenafil/tadalafil — not without a doctor, especially with your exertion symptoms</div></div>
@@ -217,7 +232,7 @@ function summary() {
       <tr><th>Ejaculation &lt; 1 min / 1–2 min</th><td>${c((x) => x.time === 0)} / ${c((x) => x.time === 1)}</td></tr>
       <tr><th>Semen: less / none</th><td>${c((x) => x.semen === 1)} / ${c((x) => x.semen === 2)}</td></tr>
       <tr><th>Felt anxious/pressure</th><td>${c((x) => x.anxious)}</td></tr></table>`; })()}
-    <h2>Lab results entered</h2>${st.medical.labs.length ? `<table>${st.medical.labs.map((l) => `<tr><td>${l.date}</td><td>${UI.esc(l.name)}</td><td>${UI.esc(l.value)} ${UI.esc(l.unit)}</td></tr>`).join('')}</table>` : '<p>None</p>'}
+    <h2>Lab results entered</h2>${st.medical.labs.length ? `<table>${[...st.medical.labs].sort((a, b) => a.date.localeCompare(b.date)).map((l) => `<tr><td>${l.date}</td><td><span>${UI.esc(l.name)}</span></td><td>${UI.esc(l.value)} ${UI.esc(l.unit)}${labFlag(l) ? ` <b>${labFlag(l) === 'low' ? '↓ below typical' : '↑ above typical'}</b>` : ''}</td></tr>`).join('')}</table>` : '<p>None</p>'}
     <h2>Questions</h2>${(() => { const q = (st.medical.questions || []).filter((x) => !x.done); return q.length ? `<ol>${q.map((x) => `<li>${UI.esc(x.q)}</li>`).join('')}</ol>` : '<p>None</p>'; })()}`;
   return `<div class="topbar">${back()}<div class="grow"><h1 class="h-sub">Doctor summary</h1><div class="sub">Show on your phone or print / save as PDF</div></div></div>
   <div class="field"><label>Doctor’s language</label><div class="seg" data-no-tr>${LANGUAGES.map((l) => `<button data-doclang="${l.code}" lang="${l.code}" class="${l.code === docLang ? 'on' : ''}">${l.native}</button>`).join('')}</div></div>
@@ -364,7 +379,7 @@ function addLab(rerender) {
     <div class="field"><label>Test</label><select id="l-name">${LABS.map((l, i) => `<option value="${i}">${l.name}</option>`).join('')}<option value="other">Other…</option></select></div>
     <div class="field" id="l-other-wrap" hidden><label>Test name</label><input id="l-other"></div>
     <div class="grid2"><div class="field"><label>Value</label><input id="l-val" inputmode="decimal"></div><div class="field"><label>Unit</label><input id="l-unit" value="${LABS[0].unit}"></div></div>
-    <div class="field"><label>Date</label><input type="date" id="l-date" value="${S.dayKey()}"></div>
+    <div class="field"><label>Date</label><input type="date" id="l-date" value="${S.dayKey()}" max="${S.dayKey()}"></div>
     <button class="btn primary block mt16" id="l-save">Save</button>`, {
     onMount: (sh, close) => {
       const sel = sh.querySelector('#l-name');
@@ -373,6 +388,7 @@ function addLab(rerender) {
         const o = sel.value === 'other'; const def = o ? null : LABS[+sel.value];
         const name = o ? sh.querySelector('#l-other').value.trim() : def.name; const value = sh.querySelector('#l-val').value.trim();
         if (!name || !value) { UI.toast('Fill test and value', ''); return; }
+        if (sh.querySelector('#l-date').value > S.dayKey()) { UI.toast('The date can’t be in the future', ''); return; }
         S.get().medical.labs.push({ id: S.uid(), name, value, unit: sh.querySelector('#l-unit').value, ref: def?.ref || '', date: sh.querySelector('#l-date').value || S.dayKey() });
         S.save(); G.award('lab_' + name, 20, ev); G.checkBadges(); close(); rerender();
       };
@@ -381,11 +397,14 @@ function addLab(rerender) {
 }
 function addVisit(rerender) {
   UI.openSheet(`<h2>Log a doctor visit</h2>
-    <div class="field"><label>Date</label><input type="date" id="v-date" value="${S.dayKey()}"></div>
+    <div class="field"><label>Date</label><input type="date" id="v-date" value="${S.dayKey()}" max="${S.dayKey()}"></div>
     <div class="field"><label>Doctor / clinic</label><input id="v-who" placeholder="e.g. Urology, hospital name"></div>
     <div class="field"><label>What did they say?</label><textarea id="v-notes" rows="4" placeholder="Tests ordered, advice, next steps"></textarea></div>
     <button class="btn primary block mt16" id="v-save">Save</button>`, {
     onMount: (sh, close) => sh.querySelector('#v-save').onclick = (ev) => {
+      // An empty visit would earn points and fill the summary with nothing.
+      if (!sh.querySelector('#v-who').value.trim() && !sh.querySelector('#v-notes').value.trim()) { UI.toast('Add the doctor or what they said', ''); return; }
+      if (sh.querySelector('#v-date').value > S.dayKey()) { UI.toast('The date can’t be in the future', ''); return; }
       S.get().medical.visits.push({ id: S.uid(), date: sh.querySelector('#v-date').value || S.dayKey(), who: sh.querySelector('#v-who').value.trim(), notes: sh.querySelector('#v-notes').value.trim() });
       S.save(); G.award('visit_' + S.dayKey(), 50, ev); G.checkBadges(); close(); rerender();
     },
