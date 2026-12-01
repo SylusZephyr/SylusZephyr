@@ -79,3 +79,25 @@ You’re offline, so packaged foods can’t be looked up. Log it with a quick si
 a bit above the #–# target — fine	略高于 #–# 的目标——没关系	#–# کے ہدف سے تھوڑا زیادہ — ٹھیک ہے
 climbing slowly — a little more food helps	增长较慢——稍微多吃一点会有帮助	آہستہ بڑھ رہا ہے — تھوڑا زیادہ کھانا مدد کرے گا
 Doctor’s language	给医生看的语言	ڈاکٹر کی زبان
+Below typical range	低于常见范围	معمول کی حد سے کم
+Above typical range	高于常见范围	معمول کی حد سے زیادہ
+↓ below typical	↓ 低于常见范围	↓ معمول سے کم
+↑ above typical	↑ 高于常见范围	↑ معمول سے زیادہ
+The date can’t be in the future	日期不能晚于今天	تاریخ مستقبل کی نہیں ہو سکتی
+Add the doctor or what they said	请填写医生或医生的建议	ڈاکٹر کا نام یا ان کی بات درج کریں
+typical ~#–#	常见范围 ~#–#	معمول ~#–#
+typical #–#	常见范围 #–#	معمول #–#
+typical >#	常见范围 >#	معمول >#
+typical <#	常见范围 <#	معمول <#
+typical <#/#	常见范围 <#/#	معمول <#/#
+Testosterone (morning, total)	睾酮（早晨，总睾酮）	ٹیسٹوسٹیرون (صبح، کل)
+Free T#	游离 T#	فری T#
+Ferritin	铁蛋白	فیریٹن
+Hemoglobin	血红蛋白	ہیموگلوبن
+Vitamin D (#-OH)	维生素 D（#-羟基）	وٹامن ڈی (#-OH)
+Vitamin B#	维生素 B#	وٹامن بی#
+Fasting glucose	空腹血糖	خالی پیٹ شوگر
+Prolactin	催乳素	پرولیکٹن
+Blood pressure	血压	بلڈ پریشر
+Resting pulse	静息心率	آرام کی نبض
+Other…	其他…	دیگر…

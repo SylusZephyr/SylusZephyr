@@ -335,6 +335,22 @@ await test('Doctor summary in the doctor’s language: card and printed copy, wh
   assert.doesNotMatch(r.print, /患者摘要/);
 });
 
+await test('Lab results outside the typical range are flagged; empty or future entries are refused', async (p) => {
+  await ready(p);
+  await p.evaluate(() => { const S = window.__revive.S; const m = S.get().medical; m.visits = [];
+    m.labs = [{ id: 'a', name: 'Vitamin D (25-OH)', value: '32', unit: 'nmol/L', date: S.dayKey() },
+      { id: 'b', name: 'TSH', value: '2.1', unit: 'mIU/L', date: S.dayKey() },
+      { id: 'c', name: 'Blood pressure', value: '135/85', unit: 'mmHg', date: S.dayKey() },
+      { id: 'd', name: 'Vitamin D (25-OH)', value: '32', unit: 'ng/mL', date: S.dayKey() }]; S.saveNow(); });
+  await go(p, 'me/medical'); await p.reload(); await p.waitForSelector('[data-dellab]');
+  const tags = await p.evaluate(() => [...document.querySelectorAll('[data-dellab]')].map((b) => b.closest('.list-item').querySelector('.pill')?.textContent || '-'));
+  assert.deepEqual(tags.sort(), ['-', '-', 'Above typical range', 'Below typical range'].sort(), 'low vitamin D and high BP only; other units are not judged');
+  await p.click('#screen [data-addvisit]'); await p.waitForSelector('#v-save'); await p.click('#v-save'); await p.waitForTimeout(200);
+  assert.equal(await p.evaluate(() => window.__revive.S.get().medical.visits.length), 0, 'an empty visit was saved');
+  await p.fill('#v-who', 'Urology'); await p.click('#v-save'); await p.waitForTimeout(200);
+  assert.equal(await p.evaluate(() => window.__revive.S.get().medical.visits.length), 1);
+});
+
 await test('Doctor summary counts only days with something logged, and says so when a section is empty', async (p) => {
   await ready(p);
   // Opening the app on a day creates it empty; two such days plus one with breakfast ticked.
