@@ -625,6 +625,7 @@ export default {
 "Do this week’s check-in and your trend starts here.": "اس ہفتے کا جائزہ مکمل کریں، آپ کا رجحان یہیں سے شروع ہوگا۔",
 "Doctor summary": "ڈاکٹر کا خلاصہ",
 "Doctors decide faster with facts. Your Doctor summary shows four weeks of sleep, meals, weight and check-ins on one page.": "حقائق کے ساتھ ڈاکٹر جلدی فیصلہ کرتے ہیں۔ آپ کا ڈاکٹر کا خلاصہ ایک صفحے پر چار ہفتوں کی نیند، کھانے، وزن اور جائزے دکھاتا ہے۔",
+"Doctor’s language": "ڈاکٹر کی زبان",
 "Doing # essentials every day beats doing # once and then nothing for a week. Revive gives you full streak credit at #/#.": "روزانہ # ضروری کام کرنا ایک دن # کرنے اور پھر ہفتہ بھر کچھ نہ کرنے سے بہتر ہے۔ Revive میں #/# پر پورا تسلسل شمار ہوتا ہے۔",
 "Done": "ہو گیا",
 "Done. +# XP and a streak freeze.": "ہو گیا۔ +# XP اور ایک تسلسل فریز۔",

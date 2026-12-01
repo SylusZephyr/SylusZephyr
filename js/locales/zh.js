@@ -625,6 +625,7 @@ export default {
 "Do this week’s check-in and your trend starts here.": "做完本周的自评，趋势就从这里开始。",
 "Doctor summary": "医生摘要",
 "Doctors decide faster with facts. Your Doctor summary shows four weeks of sleep, meals, weight and check-ins on one page.": "有了事实，医生能更快做判断。你的医生摘要用一页展示四周的睡眠、饮食、体重和自评。",
+"Doctor’s language": "给医生看的语言",
 "Doing # essentials every day beats doing # once and then nothing for a week. Revive gives you full streak credit at #/#.": "每天做 # 项基本项，胜过某天做完 # 项然后一周什么都不做。在 Revive 里完成 #/# 就算连续达标。",
 "Done": "完成",
 "Done. +# XP and a streak freeze.": "完成。+# XP 和一次连续保护。",

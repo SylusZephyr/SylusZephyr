@@ -320,6 +320,21 @@ await test('Small phone: the selected Track tab stays in view, left to right and
   }
 });
 
+await test('Doctor summary in the doctor’s language: card and printed copy, whatever the app’s language', async (p) => {
+  await ready(p);
+  await go(p, 'me/summary'); await p.waitForSelector('[data-doclang]');
+  const read = () => p.evaluate(() => ({ card: document.querySelector('.summary-doc').innerText, print: document.querySelector('#print-html').textContent, title: document.querySelector('.h-sub').textContent }));
+  await p.click('[data-doclang="zh"]'); await p.waitForTimeout(600);
+  let r = await read();
+  assert.match(r.card, /患者摘要/); assert.match(r.print, /患者摘要/);
+  assert.doesNotMatch(r.print, /patient summary|December/, 'print copy is fully Chinese');
+  assert.equal(r.title, 'Doctor summary', 'the app itself stays in English');
+  await p.click('[data-doclang="ur"]'); await p.waitForTimeout(600);
+  r = await read();
+  assert.match(r.print, /مریض کا خلاصہ/, 'print copy follows the new choice');
+  assert.doesNotMatch(r.print, /患者摘要/);
+});
+
 await test('Doctor summary counts only days with something logged, and says so when a section is empty', async (p) => {
   await ready(p);
   // Opening the app on a day creates it empty; two such days plus one with breakfast ticked.

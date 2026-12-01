@@ -17,7 +17,7 @@ import * as Progress from '../progress.js';
 import * as Region from '../region.js';
 import * as Sh from './shared.js';
 import { APP_VERSION } from '../config.js';
-import { LANGUAGES, locale, setLocale, tr } from '../i18n.js';
+import { LANGUAGES, locale, setLocale, tr, translateDoc } from '../i18n.js';
 
 const LABS = [
   { name: 'Testosterone (morning, total)', unit: 'nmol/L', ref: '~8.6–29' },
@@ -172,8 +172,11 @@ function medical() {
   <div class="card danger"><div class="kicker">Get urgent help (${Region.region().ambulance}) for</div>${RED_FLAGS.map((r) => `<div class="small">• ${UI.esc(r)}</div>`).join('')}</div>`;
 }
 
+// The summary is for a doctor, who may not read the app's language (an English app, a doctor in Beijing).
+function docLanguage() { const l = S.get().settings.docLang; return LANGUAGES.some((x) => x.code === l) ? l : locale; }
+
 function summary() {
-  const st = S.get(); const days = []; for (let i = 27; i >= 0; i--) days.push(S.addDays(S.dayKey(), -i));
+  const st = S.get(); const docLang = docLanguage(); const days = []; for (let i = 27; i >= 0; i--) days.push(S.addDays(S.dayKey(), -i));
   // A day counts once something was recorded on it; opening the app creates an empty day.
   const logged = days.filter((k) => { const d = st.days[k]; return d && (d.meals?.length || d.waterMl || d.coffee?.length || (d.sleep?.bed && d.sleep?.wake) || Object.values(d.checks || {}).some(Boolean)); });
   const meals = logged.map((k) => new Set(st.days[k].meals.filter((m) => m.slot !== 'snack').map((m) => m.slot)).size);
@@ -189,7 +192,7 @@ function summary() {
   const energyRed = weeks.some((w) => st.checkins[w].energy?.score?.redFlag);
   const html = `
     <h1>Revive — patient summary</h1>
-    <p><span>Generated</span> ${S.prettyDate(S.dayKey(), { day: 'numeric', month: 'long', year: 'numeric' })} ${S.prettyTime(S.hm())} · <span>last 28 days · self-reported</span></p>
+    <p><span>Generated</span> ${new Date().toLocaleString({ en: 'en-GB', zh: 'zh-CN', ur: 'ur-PK' }[docLang], { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })} · <span>last 28 days · self-reported</span></p>
     <h2>Profile</h2><p>Male, ${st.profile.age} y · ${st.profile.heightCm} cm · ${ws.at(-1)?.kg ?? st.profile.startKg} kg (start ${st.profile.startKg} kg) · Halal diet · Lives in China</p>
     <h2>Main concerns (from 200-question self-assessment)</h2>
     <ul><li>Erections enlarge but not hard; lose erection almost always; rarely without direct stimulation; 6–12 months. High desire.</li>
@@ -217,9 +220,10 @@ function summary() {
     <h2>Lab results entered</h2>${st.medical.labs.length ? `<table>${st.medical.labs.map((l) => `<tr><td>${l.date}</td><td>${UI.esc(l.name)}</td><td>${UI.esc(l.value)} ${UI.esc(l.unit)}</td></tr>`).join('')}</table>` : '<p>None</p>'}
     <h2>Questions</h2>${(() => { const q = (st.medical.questions || []).filter((x) => !x.done); return q.length ? `<ol>${q.map((x) => `<li>${UI.esc(x.q)}</li>`).join('')}</ol>` : '<p>None</p>'; })()}`;
   return `<div class="topbar">${back()}<div class="grow"><h1 class="h-sub">Doctor summary</h1><div class="sub">Show on your phone or print / save as PDF</div></div></div>
+  <div class="field"><label>Doctor’s language</label><div class="seg" data-no-tr>${LANGUAGES.map((l) => `<button data-doclang="${l.code}" lang="${l.code}" class="${l.code === docLang ? 'on' : ''}">${l.native}</button>`).join('')}</div></div>
   <div class="grid2 mb12"><button class="btn primary" data-print>Print / PDF</button><button class="btn" data-sharesum>Share text</button></div>
-  <div class="card summary-doc" style="background:#fff;color:#111;font-size:13px;line-height:1.45">${html.replace(/<h2>/g, '<h3 style="margin-top:14px;border-bottom:1px solid #ccc;font-size:14px">').replace(/<\/h2>/g, '</h3>').replace(/<table>/g, '<div class="table-scroll"><table style="width:100%;border-collapse:collapse;font-size:12px" border="1" cellpadding="4">').replace(/<\/table>/g, '</table></div>')}</div>
-  <template id="print-html">${html}</template>`;
+  <div data-doc-lang="${docLang}" lang="${docLang}" dir="${docLang === 'ur' ? 'rtl' : 'ltr'}" class="card summary-doc" style="background:#fff;color:#111;font-size:13px;line-height:${docLang === 'ur' ? 2.1 : 1.45}">${html.replace(/<h2>/g, '<h3 style="margin-top:14px;border-bottom:1px solid #ccc;font-size:14px">').replace(/<\/h2>/g, '</h3>').replace(/<table>/g, '<div class="table-scroll"><table style="width:100%;border-collapse:collapse;font-size:12px" border="1" cellpadding="4">').replace(/<\/table>/g, '</table></div>')}</div>
+  <div id="print-html" hidden data-doc-lang="${docLang}" lang="${docLang}">${html}</div>`;
 }
 
 function reminders() {
@@ -447,6 +451,10 @@ export function bind(root, parts, { rerender }) {
     root.querySelector('[data-installpc]')?.addEventListener('click', async () => { const ok = await window.__promptInstall?.(); if (ok) UI.toast('Installed! Find Revive in your Start menu', ''); rerender(); });
   }
   if (sub === 'summary') {
+    const docLang = docLanguage();
+    translateDoc(root.querySelector('.summary-doc'), docLang);
+    translateDoc(root.querySelector('#print-html'), docLang);
+    root.querySelectorAll('[data-doclang]').forEach((b) => b.onclick = () => { st.settings.docLang = b.dataset.doclang; S.save(); rerender(); });
     root.querySelector('[data-print]').onclick = async () => {
       if (Native.isNative) { const html = '<!doctype html><meta charset="utf-8"><title>Revive summary</title><body style="font-family:-apple-system,sans-serif;padding:20px">' + root.querySelector('#print-html').innerHTML + '</body>'; if (await Native.shareFile('Revive-summary.html', html, 'Revive summary')) return; }
       let pr = document.getElementById('print-root'); if (!pr) { pr = document.createElement('div'); pr.id = 'print-root'; document.body.appendChild(pr); }
