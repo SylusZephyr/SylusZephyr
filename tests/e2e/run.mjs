@@ -365,6 +365,26 @@ await test('Cook mode timer keeps real time when the app is in the background', 
   assert.equal(r.button, 'Start timer', 'the timer stopped when it ran out');
 });
 
+await test('Train: moving the program week keeps the plan advancing every week after', async (p) => {
+  await p.clock.install({ time: new Date('2026-12-01T12:00:00') });
+  await ready(p);
+  const week = () => p.evaluate(() => document.querySelector('.num-cell')?.textContent);
+  // First session a week ago: week 2. One tap forward, because the user feels ready.
+  await p.evaluate(() => { const S = window.__revive.S; const st = S.get(); st.pf.sessions = [{ date: S.addDays(S.dayKey(), -7), at: 0, week: 1 }]; S.saveNow(); });
+  await go(p, 'train'); assert.equal(await week(), '2');
+  await p.click('[data-wk="1"]'); assert.equal(await week(), '3');
+  // Two weeks later the plan has moved on by two weeks, not stayed where it was set.
+  await p.clock.setSystemTime(new Date('2026-12-15T12:00:00'));
+  await go(p, 'today'); await go(p, 'train');
+  assert.equal(await week(), '5', 'the program froze at the week the stepper set');
+  // A week pinned by an older version becomes the same kind of shift.
+  await p.evaluate(() => { const S = window.__revive.S; const st = S.get(); delete st.pf.weekShift; st.pf.manualWeek = 8; S.saveNow(); });
+  await go(p, 'today'); await go(p, 'train'); assert.equal(await week(), '8');
+  await p.clock.setSystemTime(new Date('2026-12-22T12:00:00'));
+  await go(p, 'today'); await go(p, 'train');
+  assert.equal(await week(), '9');
+});
+
 await test('Doctor summary counts only days with something logged, and says so when a section is empty', async (p) => {
   await ready(p);
   // Opening the app on a day creates it empty; two such days plus one with breakfast ticked.
