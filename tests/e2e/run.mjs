@@ -220,6 +220,13 @@ await test('Impossible numbers are refused: custom meal calories and profile', a
   assert.equal(await p.evaluate(() => window.__revive.S.get().profile.age), before);
   await p.fill('#p-age', '30'); await p.click('[data-saveprofile]'); await p.waitForTimeout(200);
   assert.equal(await p.evaluate(() => window.__revive.S.get().profile.age), 30);
+  // Onboarding: the start weight step won't continue with an impossible weight.
+  await p.evaluate(() => { const S = window.__revive.S; S.get().onboarded = false; S.saveNow(); }); await p.reload();
+  await p.click('main button.primary'); await p.waitForSelector('#ob-kg');
+  await p.fill('#ob-kg', '500'); await p.click('#ob-next'); await p.waitForTimeout(200);
+  assert.ok(await p.locator('#ob-kg').count(), 'onboarding moved on with 500 kg');
+  await p.fill('#ob-kg', '63'); await p.click('#ob-next'); await p.waitForTimeout(200);
+  assert.equal(await p.locator('#ob-kg').count(), 0);
 });
 
 await test('Doctor summary counts only days with something logged, and says so when a section is empty', async (p) => {

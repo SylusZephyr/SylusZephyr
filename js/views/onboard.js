@@ -67,7 +67,7 @@ export function bind(root, done) {
   const rer = () => { root.innerHTML = render(); bind(root, done); UI.stripEmoji(root); window.scrollTo(0, 0); };
   const collect = () => {
     const n = root.querySelector('#ob-name'); if (n) draft.name = n.value.trim();
-    const kg = root.querySelector('#ob-kg'); if (kg) draft.kg = parseFloat(kg.value) || 62;
+    const kg = root.querySelector('#ob-kg'); if (kg) draft.kg = parseFloat(kg.value);
     const w = root.querySelector('#ob-wake'); if (w) draft.wake = w.value || '10:00';
     const b = root.querySelector('#ob-bed'); if (b) draft.bed = b.value || '03:30';
     const c = root.querySelector('#ob-city'); if (c) draft.city = c.value;
@@ -82,6 +82,9 @@ export function bind(root, done) {
   root.querySelector('#ob-back')?.addEventListener('click', () => { collect(); step--; rer(); });
   root.querySelector('#ob-next')?.addEventListener('click', () => {
     collect();
+    // The start weight becomes the first weigh-in and the base for every target.
+    const kg = /** @type {HTMLInputElement} */ (root.querySelector('#ob-kg'));
+    if (kg && !(draft.kg >= 30 && draft.kg <= 200)) { UI.toast('Enter a valid weight', ''); kg.focus(); return; }
     step++; rer();
   });
   const finish = () => {
