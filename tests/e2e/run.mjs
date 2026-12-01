@@ -258,7 +258,7 @@ await test('Accessibility: no WCAG 2.1 A/AA violations on any screen, sheet or l
   const bad = [];
   const scan = async (where) => {
     await p.addScriptTag({ path: axePath });
-    const v = await p.evaluate(async () => (await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa'] })).violations.map((x) => `${x.id} (${x.nodes.length})`));
+    const v = await p.evaluate(async () => (await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa'] })).violations.map((x) => `${x.id} (${x.nodes.length}): ${x.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(', ')}`));
     if (v.length) bad.push(`${where}: ${v.join(', ')}`);
   };
   await ready(p);
