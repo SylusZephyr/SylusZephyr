@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.17.0
+- Lab results outside the typical range are tagged "Below / Above typical range" in Medical and marked in the doctor summary (blood pressure checks both numbers). Lab names are translated.
+- An empty doctor visit can't be saved, and visit and lab dates can't be in the future.
+
 ## 7.16.0
 - Doctor summary in the doctor's language: choose English, 中文 or اردو for the summary, its printed copy and what you share, whatever language the app is in. Print and Share used to send English even in Chinese.
 
