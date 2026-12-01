@@ -29,7 +29,8 @@ async function test(name, fn, { allowErrors = false } = {}) {
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error' && !/favicon|ERR_|net::|vibrate/.test(m.text())) errors.push(m.text()); });
   try { await fn(page); if (!allowErrors) assert.deepEqual(errors, [], `page errors: ${errors.join(' | ')}`); results.push(['ok', name]); }
-  catch (e) { results.push(['FAIL', name, e.message.split('\n')[0]]); }
+  // Keep the diff: a CI log is often the only place a failure can be read.
+  catch (e) { results.push(['FAIL', name, e.message.split('\n').filter((l) => l.trim()).slice(0, 25).join('\n      ')]); }
   await ctx.close();
 }
 const clear = (p) => p.evaluate(() => document.querySelectorAll('#overlay-root > *, .toast').forEach((e) => e.remove()));
@@ -257,7 +258,7 @@ await test('Accessibility: no WCAG 2.1 A/AA violations on any screen, sheet or l
   const bad = [];
   const scan = async (where) => {
     await p.addScriptTag({ path: axePath });
-    const v = await p.evaluate(async () => (await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa'] })).violations.map((x) => `${x.id} (${x.nodes.length})`));
+    const v = await p.evaluate(async () => (await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa'] })).violations.map((x) => `${x.id} (${x.nodes.length}): ${x.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(', ')}`));
     if (v.length) bad.push(`${where}: ${v.join(', ')}`);
   };
   await ready(p);

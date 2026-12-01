@@ -5,6 +5,7 @@ import * as P from '../plan.js';
 import * as C from '../charts.js';
 import * as Sh from './shared.js';
 import { CHECKINS } from '../data/content.js';
+import { tr } from '../i18n.js';
 
 let tab = 'overview';
 const TABS = [['overview', 'Overview'], ['food', 'Food'], ['sleep', 'Sleep'], ['body', 'Body'], ['checkins', 'Check-ins']];
@@ -239,7 +240,7 @@ export function bind(root, _, { rerender }) {
   root.querySelectorAll('[data-delmeal]').forEach((b) => b.onclick = () => {
     const d = S.day(); const idx = d.meals.findIndex((m) => m.id === b.dataset.delmeal); if (idx < 0) return;
     const [removed] = d.meals.splice(idx, 1); d.removedMeals = [...(d.removedMeals || []), removed.id]; S.save(); rerender();
-    UI.undoToast(`Removed ${removed.name}`, () => { d.meals.splice(idx, 0, removed); d.removedMeals = (d.removedMeals || []).filter((x) => x !== removed.id); S.save(); rerender(); });
+    UI.undoToast(`${tr('Removed')}: ${tr(removed.name)}`, () => { d.meals.splice(idx, 0, removed); d.removedMeals = (d.removedMeals || []).filter((x) => x !== removed.id); S.save(); rerender(); });
   });
   root.querySelector('[data-sleepset]')?.addEventListener('click', () => sleepSettings(rerender));
   root.querySelector('[data-earlier]')?.addEventListener('click', (ev) => {

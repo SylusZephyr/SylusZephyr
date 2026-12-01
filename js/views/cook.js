@@ -8,6 +8,7 @@ import { INGREDIENTS, ING, ING_CATS } from '../data/ingredients.js';
 import * as Pr from '../prayer.js';
 import { PHOTOS } from '../data/photos.js';
 import { morph } from '../morph.js';
+import { tr } from '../i18n.js';
 
 const filt = { feel: null, mins: null, budget: null, slot: null, q: '', cat: 'all' };
 
@@ -283,7 +284,7 @@ export function bind(root, parts, { rerender }) {
       rerender();
     });
     root.querySelector('#r-note')?.addEventListener('change', (e) => { const n = st.recipeNotes[r.id] = st.recipeNotes[r.id] || {}; n.note = e.target.value.trim(); S.save(); UI.toast('Note saved', ''); });
-    root.querySelector('[data-ate]').onclick = (ev) => { Sh.logMeal({ slot: P.currentSlot(), name: r.name, recipeId: r.id, kcal: r.kcal, protein: r.protein }, ev); UI.toast(`${P.SLOT_LABEL[P.currentSlot()]} logged: ${r.name}`, r.emoji); };
+    root.querySelector('[data-ate]').onclick = (ev) => { Sh.logMeal({ slot: P.currentSlot(), name: r.name, recipeId: r.id, kcal: r.kcal, protein: r.protein }, ev); UI.toast(`${tr(`${P.SLOT_LABEL[P.currentSlot()]} logged`)}: ${tr(r.name)}`, r.emoji); };
     root.querySelectorAll('[data-toggle]').forEach((b) => b.onclick = () => { const id = b.dataset.toggle; const i = st.pantry.indexOf(id); if (i >= 0) st.pantry.splice(i, 1); else st.pantry.push(id); S.save(); rerender(); });
     root.querySelector('[data-addmissing]')?.addEventListener('click', () => {
       st.shopping = st.shopping || []; const pantry = new Set(st.pantry);
@@ -299,14 +300,14 @@ export function bind(root, parts, { rerender }) {
   }
   if (sub === 'delivery') {
     root.querySelectorAll('[data-copy]').forEach((b) => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); UI.toast('Copied — paste into Meituan', ''); } catch (e) { UI.toast(b.dataset.copy, ''); } });
-    root.querySelectorAll('[data-ate-del]').forEach((b) => b.onclick = (ev) => { const d = DELIVERY.find((x) => x.id === b.dataset.ateDel); Sh.logMeal({ slot: P.currentSlot(), name: d.name, delivery: true, kcal: d.kcal, protein: d.protein }, ev); UI.toast(`Logged ${d.name}`, d.emoji); });
+    root.querySelectorAll('[data-ate-del]').forEach((b) => b.onclick = (ev) => { const d = DELIVERY.find((x) => x.id === b.dataset.ateDel); Sh.logMeal({ slot: P.currentSlot(), name: d.name, delivery: true, kcal: d.kcal, protein: d.protein }, ev); UI.toast(`${tr('Logged')}: ${tr(d.name)}`, d.emoji); });
   }
   if (sub === 'plan') {
     root.querySelector('[data-genplan]')?.addEventListener('click', () => { generatePlan(); G.award('plan_' + S.weekKey(), 25, null); rerender(); });
     root.querySelectorAll('[data-swap]').forEach((b) => b.onclick = () => { const [i, slot] = b.dataset.swap.split(':'); swapMeal(+i, slot); UI.haptic(8); rerender(); });
     root.querySelector('[data-planshop]')?.addEventListener('click', () => {
-      st.shopping = st.shopping || []; const need = planIngredients().filter((id) => !st.pantry.includes(id));
-      need.forEach((id) => { if (!st.shopping.some((x) => x.id === id)) st.shopping.push({ id, done: false }); });
+      const need = notOnList();
+      st.shopping = [...(st.shopping || []), ...need.map((id) => ({ id, done: false }))];
       S.save(); UI.toast(`${need.length} items added to shopping list`, ''); location.hash = 'cook/shop';
     });
   }
@@ -351,9 +352,15 @@ function swapMeal(i, slot) {
   const opts = suggest({ slot }).filter((x) => x.r.meals.includes(slot) && x.r.id !== cur).slice(0, 10);
   st.weekPlan.days[i][slot] = opts[Math.floor(Math.random() * opts.length)].r.id; S.save();
 }
+// The plan's ingredients that are neither in the pantry nor already on the shopping list.
+function notOnList() {
+  const st = S.get(); const listed = new Set((st.shopping || []).map((x) => x.id));
+  return planIngredients().filter((id) => !st.pantry.includes(id) && !listed.has(id));
+}
+// What the rest of this week's plan needs, from today on: days already gone are not shopped for.
 function planIngredients() {
-  const st = S.get(); const ids = new Set();
-  (st.weekPlan?.days || []).forEach((d) => PLAN_SLOTS.forEach((sl) => RECIPE[d[sl]]?.ing.filter((i) => !i.opt).forEach((i) => ids.add(i.id))));
+  const st = S.get(); const ids = new Set(); const from = (S.keyToDate(S.dayKey()).getDay() + 6) % 7;
+  (st.weekPlan?.days || []).slice(from).forEach((d) => PLAN_SLOTS.forEach((sl) => RECIPE[d[sl]]?.ing.filter((i) => !i.opt).forEach((i) => ids.add(i.id))));
   return [...ids];
 }
 export function planToday(slot) {
@@ -370,14 +377,16 @@ function planView() {
   const todayIdx = (S.keyToDate(S.dayKey()).getDay() + 6) % 7;
   const wk = S.weekKey();
   let cost = 0, kcal = 0;
+  const toBuy = has ? planIngredients().filter((id) => !st.pantry.includes(id)).length : 0;
+  const toAdd = has ? notOnList().length : 0;
   if (has) st.weekPlan.days.forEach((d) => PLAN_SLOTS.forEach((sl) => { const r = RECIPE[d[sl]]; if (r) { cost += r.cost; kcal += r.kcal; } }));
   return `<div class="topbar"><a class="icon-btn" href="#cook">${UI.ICON.back}</a><div class="grow"><h1 class="h-sub">Meal plan</h1><div class="sub"><span>Week of</span> ${S.prettyDate(wk, { day: 'numeric', month: 'short' })}</div></div></div>
-  ${has ? `<div class="card"><div class="stats"><div class="stat"><b>¥${cost}</b><span>Whole week</span></div><div class="stat"><b>${Math.round(kcal / 7)}</b><span>kcal a day</span></div><div class="stat"><b>${planIngredients().filter((id) => !st.pantry.includes(id)).length}</b><span>To buy</span></div></div></div>
+  ${has ? `<div class="card"><div class="stats"><div class="stat"><b>¥${cost}</b><span>Whole week</span></div><div class="stat"><b>${Math.round(kcal / 7)}</b><span>kcal a day</span></div><div class="stat"><b>${toBuy}</b><span>To buy</span></div></div></div>
     ${st.weekPlan.days.map((d, i) => { const k = S.addDays(wk, i); return `<div class="card tight" style="${i === todayIdx ? 'border-color:var(--line2)' : ''}">
       <div class="row between mb8"><b>${S.prettyDate(k, { weekday: 'long' })}${i === todayIdx ? ' · today' : ''}</b><span class="muted small">${PLAN_SLOTS.reduce((s, sl) => s + (RECIPE[d[sl]]?.kcal || 0), 0)} kcal</span></div>
       ${PLAN_SLOTS.map((sl) => { const r = RECIPE[d[sl]]; if (!r) return ''; return `<div class="row py4"><span class="slot-tag">${P.SLOT_LABEL[sl].split(' ')[0]}</span><a href="#cook/r/${r.id}" class="grow ellipsis plain">${r.emoji} ${UI.esc(r.name)}</a><button class="icon-btn sz32" data-swap="${i}:${sl}" aria-label="Swap meal">${UI.ICON.refresh}</button></div>`; }).join('')}
     </div>`; }).join('')}
-    <div class="grid2 mt8"><button class="btn" data-genplan>Regenerate</button><button class="btn primary" data-planshop>Shopping list</button></div>`
+    <div class="grid2 mt8"><button class="btn" data-genplan>Regenerate</button>${toAdd ? `<button class="btn primary" data-planshop>Add ${toAdd} to list</button>` : '<a class="btn primary" href="#cook/shop">Shopping list</a>'}</div>`
     : `${UI.emptyState({ icon: 'calendar', title: 'No plan for this week yet', body: 'Revive picks meals you can make from your pantry, with one shopping list.' })}<button class="btn primary block" data-genplan>Generate my week</button>`}
   <div class="notice mt12">Plans lean on your favourites and what’s in your pantry, with small variations so you don’t get bored. Tap the arrows to swap any meal.</div>`;
 }

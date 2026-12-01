@@ -40,7 +40,7 @@ export function award(key, amount, ev, { once = true, k = S.dayKey(), silent = f
   if (after > before) {
     st.game.lastLevel = after; S.save();
     const info = levelInfo();
-    setTimeout(() => UI.toast(`Level ${after} · ${info.title}`), 400);
+    setTimeout(() => UI.toast(`${tr(`Level ${after}`)} · ${tr(info.title)}`), 400);
     st.game.freezes = Math.min(3, st.game.freezes + 1);
   }
   checkBadges();
