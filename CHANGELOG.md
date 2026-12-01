@@ -1,5 +1,11 @@
 # Changelog
 
+## 7.9.0
+- Urdu: the whole app mirrors right to left. On desktop the sidebar moves to the right; recipe buttons, badges, step numbers and switches follow.
+- Doctor summary: "Days logged" counts only days with something recorded, and empty Weight and Questions sections say so.
+- Track: "Your patterns" has a "Log how you feel" button, and the week-1 doctor-visit goal opens Medical.
+- Saving "How are you right now?" without a rating no longer gives points.
+
 ## 7.8.0
 - Meal plan: "To buy" and the shopping-list button cover today and the days left, not days already gone. The button says what it adds ("Add 35 to list") and skips items already on the list.
 - Reminders are listed in the order they happen in your day, in the app, the calendar file and on the phone.
