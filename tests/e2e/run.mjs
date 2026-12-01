@@ -188,6 +188,19 @@ await test('Track: the 6-month heatmap and its "% of days active" agree', async 
   assert.match(r.caption, /^93% of days active/, r.caption);
 });
 
+await test('Doctor summary counts only days with something logged, and says so when a section is empty', async (p) => {
+  await ready(p);
+  // Opening the app on a day creates it empty; two such days plus one with breakfast ticked.
+  await p.evaluate(() => { const S = window.__revive.S; const st = S.get(); st.weights = []; st.medical.questions = [];
+    S.day(); S.day(S.addDays(S.dayKey(), -1)); S.day(S.addDays(S.dayKey(), -2)).checks.breakfast = true; S.saveNow(); });
+  await go(p, 'me/summary'); await p.reload(); await p.waitForSelector('.summary-doc');
+  const t = await p.evaluate(() => document.querySelector('.summary-doc').innerText);
+  assert.match(t, /Days logged\s+1\b/);
+  assert.doesNotMatch(t, /— L/);
+  assert.match(t, /Weight\s+None yet/);
+  assert.match(t, /Questions\s+None/);
+});
+
 // Every route, Track tab and sheet, in Chinese and Urdu: no English left on screen.
 // Allowed: brand and product names, photo authors, URLs, and text already mixed with CJK/Arabic script.
 const ROUTES = ['today', 'cook', 'cook/delivery', 'cook/pantry', 'cook/plan', 'cook/shop', 'cook/r/egg_paratha', 'cook/r/egg_muffins', 'train', 'track',
