@@ -386,6 +386,12 @@ await test('translations keep each number with its unit (no "15 days, 3 min" for
   assert.deepEqual([...new Set(bad)], []);
 });
 
+await test('food search finds the same foods in Chinese as in English (鸡蛋 = egg)', async () => {
+  const { searchLocal } = await import('../js/nutrition.js');
+  const names = (q) => searchLocal(q).map((f) => f.name).sort();
+  assert.deepEqual(names('鸡蛋'), names('egg'));
+});
+
 await test('sync merge never drops entries', () => {
   const a = { days: { d1: { xpToday: 10, meals: [], checks: {} } }, weights: [{ date: '2026-01-01', kg: 62 }], pf: { sessions: [{ date: 'd1', at: 1 }] }, game: { xp: 100, badges: { a: 1 } }, editedAt: 1 };
   const b = { days: { d2: { xpToday: 5, meals: [], checks: {} } }, weights: [{ date: '2026-01-08', kg: 62.3 }], pf: { sessions: [{ date: 'd2', at: 2 }] }, game: { xp: 80, badges: { b: 1 } }, editedAt: 2 };
