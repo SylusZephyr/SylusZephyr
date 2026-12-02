@@ -110,3 +110,20 @@ Choose a date up to today	请选择今天或之前的日期	آج یا اس سے 
 Remove	删除	ہٹائیں
 Bought items cleared	已清除已购物品	خریدی گئی اشیاء ہٹا دی گئیں
 # of # bought	已买 {1}/{2}	{2} میں سے {1} خریدی گئیں
+# g	# 克	# گرام
+pack	包	پیکٹ
+bottle	瓶	بوتل
+head	颗	گٹھی
+can	罐	ڈبہ
+piece	个	عدد
+jar	罐	مرتبان
+# pcs	# 个	# عدد
+loaf	条	ڈبل روٹی
+can/cob	罐/根	ڈبہ/بھٹا
+bunch	把	گچھا
+bowl	碗	پیالہ
+block	块	ٹکڑا
+bar	根	بار
+# lb	# 磅	# پاؤنڈ
+# g pack	# 克装	# گرام پیکٹ
+This list is over your weekly budget. Spices and protein powder last for weeks, so it evens out.	这份清单超出了每周预算。香料和蛋白粉能用好几周，平均下来就够了。	یہ فہرست آپ کے ہفتہ وار بجٹ سے زیادہ ہے۔ مسالے اور پروٹین پاؤڈر کئی ہفتے چلتے ہیں، اس لیے حساب برابر ہو جاتا ہے۔

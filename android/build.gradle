@@ -20,6 +20,16 @@ buildscript {
 
 apply from: "variables.gradle"
 
+// Plugins such as capacitor-android bring their own buildscript with only google() and
+// mavenCentral(); put the mirror in front of theirs too.
+subprojects {
+    buildscript {
+        repositories {
+            maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }
+        }
+    }
+}
+
 allprojects {
     repositories {
         google()
