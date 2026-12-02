@@ -1,5 +1,10 @@
 # Changelog
 
+## 7.21.0
+- Weigh-in for a past day: the weigh-in sheet has a date, so a missed weekly weigh-in can be added; the change shown is always against the weight before that day.
+- Shopping list: remove single items, undo removing or clearing, and the bought actions appear only once something is ticked.
+- Chinese and Urdu: ingredient units, "1 of 3 bought", the over-budget notice and the Date label are translated; Urdu keeps quantities next to their units.
+
 ## 7.20.0
 - Sync: lowering a day's water or walking minutes on one device is no longer undone by the other; the latest change wins.
 - Undo takes back everything a tap did: points for water and one-tap meals, and the "No coffee after cutoff" tick a late coffee removed.
