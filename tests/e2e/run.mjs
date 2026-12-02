@@ -46,6 +46,21 @@ async function ready(page, patch = {}) {
 }
 const go = async (page, hash) => { await page.evaluate((h) => { location.hash = h; }, hash); await page.waitForTimeout(250); await clear(page); };
 
+await test('Language: picking Chinese on the first screen, or later in Settings, sticks after the reload', async (p) => {
+  await p.goto(BASE); await p.waitForSelector('#ob-next');
+  await Promise.all([p.waitForEvent('load'), p.click('[data-lang="zh"]')]);
+  await p.waitForSelector('#ob-next');
+  assert.equal(await p.evaluate(() => document.documentElement.lang), 'zh', 'the first-screen choice was lost on reload');
+  assert.match(await p.textContent('#ob-next'), /[\u4e00-\u9fff]/);
+  // Back to English from Settings, after onboarding.
+  await p.evaluate(() => { const S = window.__revive.S; S.get().onboarded = true; S.saveNow(); });
+  await p.reload(); await p.waitForFunction(() => window.__revive);
+  await p.evaluate(() => { location.hash = 'me/settings'; }); await p.waitForSelector('[data-lang="en"]');
+  await Promise.all([p.waitForEvent('load'), p.click('[data-lang="en"]')]);
+  await p.waitForFunction(() => window.__revive);
+  assert.equal(await p.evaluate(() => document.documentElement.lang), 'en');
+});
+
 await test('onboarding reaches Today', async (p) => {
   await p.goto(BASE); await p.waitForSelector('#ob-next');
   for (let i = 0; i < 10 && await p.$('#ob-next, [data-pr]'); i++) {
