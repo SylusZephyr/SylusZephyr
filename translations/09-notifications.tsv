@@ -132,3 +132,10 @@ Last # months	最近 # 个月	پچھلے # مہینے
 Enter both times	请填写两个时间	دونوں اوقات درج کریں
 That would be # h # min of sleep. Check the times.	这样算是睡了 {1} 小时 {2} 分钟，请检查时间。	یہ {1} گھنٹے {2} منٹ کی نیند بنتی ہے۔ اوقات دیکھ لیں۔
 All in pantry	食材齐全	سب کچھ موجود ہے
+Free daily alerts in your own calendar	在你自己的日历里免费设置每日提醒	اپنے کیلنڈر میں روزانہ مفت یاد دہانیاں
+Save calendar file	保存日历文件	کیلنڈر فائل محفوظ کریں
+Add daily alerts to your calendar	把每日提醒加入你的日历	روزانہ یاد دہانیاں اپنے کیلنڈر میں شامل کریں
+Calendar file saved	日历文件已保存	کیلنڈر فائل محفوظ ہو گئی
+#. Tap the button above: your browser saves	#. 点击上方按钮：浏览器会保存	#. اوپر والا بٹن دبائیں: آپ کا براؤزر محفوظ کرے گا
+#. Open it. Outlook and Windows Calendar add the events straight away; in Google Calendar use Settings → Import & export → Import.	#. 打开它。Outlook 和 Windows 日历会直接添加这些事件；在 Google 日历中请用“设置 → 导入和导出 → 导入”。	#. اسے کھولیں۔ Outlook اور Windows Calendar ایونٹس فوراً شامل کر دیتے ہیں؛ Google Calendar میں Settings → Import & export → Import استعمال کریں۔
+#. Each one repeats daily with an alert, from your current sleep plan. When your bedtime shifts (every # days), import the file again.	#. 每个事件每天重复并带提醒，来自你当前的睡眠计划。就寝时间调整时（每 # 天），请重新导入文件。	#. ہر ایونٹ روزانہ الرٹ کے ساتھ دہرایا جاتا ہے، آپ کے موجودہ نیند کے پلان سے۔ جب سونے کا وقت بدلے (ہر # دن)، فائل دوبارہ امپورٹ کریں۔
