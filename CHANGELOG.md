@@ -1,5 +1,10 @@
 # Changelog
 
+## 7.19.0
+- Train: moving the program week no longer freezes the 12-week pelvic-floor plan; it keeps advancing every week from where you set it.
+- Walking: tap any day of the week (up to today) to correct its minutes. Undoing a walk also takes back its points, the outdoors tick and any level-up it caused.
+- Control practice can't be saved without choosing how many cycles you did.
+
 ## 7.18.0
 - Cook mode timer keeps real time when you switch apps or lock the phone, and on Android and iOS an alert fires when it ends even if the app is in the background.
 
