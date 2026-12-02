@@ -75,7 +75,9 @@ export function bind(root, done) {
   root.querySelectorAll('[data-ing]').forEach((c) => c.addEventListener('click', () => {
     const id = c.dataset.ing; draft.pantry.has(id) ? draft.pantry.delete(id) : draft.pantry.add(id); c.classList.toggle('on'); UI.haptic(6);
   }));
-  root.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.lang === locale) return; setLocale(b.dataset.lang); location.reload(); }));
+  // The app saves its in-memory state as the page unloads, so the choice must be in that state too,
+  // or the reload writes the old language back over it.
+  root.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.lang === locale) return; S.get().settings.locale = b.dataset.lang; S.saveNow(); setLocale(b.dataset.lang); location.reload(); }));
   root.querySelectorAll('[data-pr]').forEach((b) => b.addEventListener('click', () => { collect(); draft.prayer = b.dataset.pr === '1'; step++; rer(); }));
   const ack = root.querySelector('#ob-ack');
   ack?.addEventListener('change', () => { root.querySelector('#ob-next').disabled = !ack.checked; });
