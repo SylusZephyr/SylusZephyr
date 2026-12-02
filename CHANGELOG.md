@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.22.0
+- Outside mainland China, prices in yuan, the food budget, Chinese ingredient names and the Hema/Meituan tips and delivery picks are no longer shown, since they were researched for China only.
+- Without a prayer city, the region (and emergency numbers) follows the device's time zone: Pakistan, Hong Kong or mainland China.
+
 ## 7.21.0
 - Weigh-in for a past day: the weigh-in sheet has a date, so a missed weekly weigh-in can be added; the change shown is always against the weight before that day.
 - Shopping list: remove single items, undo removing or clearing, and the bought actions appear only once something is ticked.
