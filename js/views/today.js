@@ -262,10 +262,10 @@ export function bind(root, _, { rerender }) {
     b.classList.toggle('done', on); setTimeout(rerender, 250);
   }));
   root.querySelector('[data-water]')?.addEventListener('click', (ev) => {
-    d.waterMl += 250; S.save(); G.award(`water_${d.waterMl}`, 3, ev, { silent: true }); UI.haptic(8);
+    S.setCount(d, 'waterMl', d.waterMl + 250); S.save(); G.award(`water_${d.waterMl}`, 3, ev, { silent: true }); UI.haptic(8);
     if (d.waterMl >= 1500 && !d.checks.fluids) G.setEssential('fluids', true, ev);
     rerender();
-    UI.undoToast(`Water ${(d.waterMl / 1000).toFixed(2).replace(/0$/, '')} L`, () => { d.waterMl = Math.max(0, d.waterMl - 250); if (d.waterMl < 1500 && d.checks.fluids) G.setEssential('fluids', false); S.save(); rerender(); }, 4000);
+    UI.undoToast(`Water ${(d.waterMl / 1000).toFixed(2).replace(/0$/, '')} L`, () => { S.setCount(d, 'waterMl', Math.max(0, d.waterMl - 250)); if (d.waterMl < 1500 && d.checks.fluids) G.setEssential('fluids', false); S.save(); rerender(); }, 4000);
   });
   const removeLast = () => { d.coffee.pop(); S.save(); rerender(); };
   const addCoffee = (mg, { offerChange = false } = {}) => {

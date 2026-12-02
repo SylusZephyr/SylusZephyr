@@ -351,6 +351,20 @@ await test('same day from two windows merges field by field', async () => {
   assert.equal(m.coffee.length, 1); assert.equal(m.energy, 3);
 });
 
+await test('a water or walking correction downwards survives sync', async () => {
+  const { mergeDay } = await import('../js/sync.js');
+  // Phone logged 30 min walking at 10:00; the laptop corrected it to 10 min at 11:00.
+  const phone = { meals: [], checks: {}, walkMin: 30, waterMl: 1000, setAt: { walkMin: 10, waterMl: 10 } };
+  const laptop = { meals: [], checks: {}, walkMin: 10, waterMl: 750, setAt: { walkMin: 11, waterMl: 11 } };
+  for (const m of [mergeDay(phone, laptop), mergeDay(laptop, phone)]) {
+    assert.equal(m.walkMin, 10); assert.equal(m.waterMl, 750); assert.deepEqual(m.setAt, { walkMin: 11, waterMl: 11 });
+  }
+  // A copy from an older version (no times) still keeps the larger value.
+  const old = { meals: [], checks: {}, walkMin: 30, waterMl: 1000 };
+  const m = mergeDay(old, laptop); assert.equal(m.walkMin, 30); assert.equal(m.waterMl, 1000);
+  assert.equal(mergeDay(old, { ...old }).setAt, undefined);
+});
+
 await test('sync merge never drops entries', () => {
   const a = { days: { d1: { xpToday: 10, meals: [], checks: {} } }, weights: [{ date: '2026-01-01', kg: 62 }], pf: { sessions: [{ date: 'd1', at: 1 }] }, game: { xp: 100, badges: { a: 1 } }, editedAt: 1 };
   const b = { days: { d2: { xpToday: 5, meals: [], checks: {} } }, weights: [{ date: '2026-01-08', kg: 62.3 }], pf: { sessions: [{ date: 'd2', at: 2 }] }, game: { xp: 80, badges: { b: 1 } }, editedAt: 2 };

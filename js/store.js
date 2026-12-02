@@ -142,6 +142,7 @@ export function sanitize(s) {
     d.meals.forEach((m) => { m.kcal = num(m.kcal, 0, 10000); m.protein = num(m.protein, 0, 500); m.name = String(m.name ?? '').slice(0, 120); });
     d.coffee = Array.isArray(d.coffee) ? d.coffee.filter((c) => typeof c === 'string').slice(0, 30) : [];
     d.waterMl = num(d.waterMl, 0, 10000);
+    if (d.setAt != null && !isObj(d.setAt)) delete d.setAt;
     d.checks = isObj(d.checks) ? d.checks : {};
     d.sleep = isObj(d.sleep) ? d.sleep : { bed: null, wake: null };
     if (d.notes != null) d.notes = String(d.notes).slice(0, 2000);
@@ -235,6 +236,9 @@ export function get() { return state; }
 export function update(fn) { fn(state); save(); listeners.forEach((l) => l(state)); }
 export function subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); }
 
+/** Sets a day counter (water, walking minutes) and when it was set, so sync keeps the latest
+ * value instead of the larger one and a correction downwards survives. */
+export function setCount(d, key, value) { d[key] = value; d.setAt = { ...(d.setAt || {}), [key]: Date.now() }; }
 export function day(k = dayKey()) {
   if (!state.days[k]) {
     state.days[k] = {
