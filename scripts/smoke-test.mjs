@@ -365,6 +365,27 @@ await test('a water or walking correction downwards survives sync', async () => 
   assert.equal(mergeDay(old, { ...old }).setAt, undefined);
 });
 
+await test('translations keep each number with its unit (no "15 days, 3 min" for "15 min every 3 days")', async () => {
+  const { readdirSync, readFileSync } = await import('node:fs');
+  const EN = { min: 'min', mins: 'min', minute: 'min', minutes: 'min', day: 'day', days: 'day', kcal: 'kcal', kg: 'kg', g: 'g', h: 'h', hours: 'h', week: 'week', weeks: 'week', ml: 'ml', l: 'l', nights: 'night', night: 'night', cup: 'cup', cups: 'cup' };
+  const UNITS = { zh: [['分钟', 'min'], ['天', 'day'], ['千卡', 'kcal'], ['公斤', 'kg'], ['克', 'g'], ['小时', 'h'], ['周', 'week'], ['毫升', 'ml'], ['升', 'l'], ['晚', 'night'], ['杯', 'cup']],
+    ur: [['منٹ', 'min'], ['دن', 'day'], ['کیلوری', 'kcal'], ['کلو', 'kg'], ['گرام', 'g'], ['گھنٹ', 'h'], ['ہفت', 'week'], ['ملی', 'ml'], ['لیٹر', 'l'], ['رات', 'night'], ['کپ', 'cup']] };
+  const en = (t) => [...t.matchAll(/#\s*([A-Za-z]+)?/g)].map((m) => EN[(m[1] || '').toLowerCase()] || '?');
+  const tr = (t, units) => [...t.matchAll(/(?:#|\{(\d)\})\s*(\S+)?/g)].map((m) => ({ pos: m[1] ? +m[1] - 1 : null, u: (units.find(([w]) => (m[2] || '').startsWith(w)) || [])[1] || '?' }));
+  const bad = [];
+  for (const f of readdirSync('translations').filter((x) => x.endsWith('.tsv'))) {
+    for (const line of readFileSync(`translations/${f}`, 'utf8').split('\n')) {
+      const [key, ...cols] = line.split('\t'); if (!key || (key.match(/#/g) || []).length < 2) continue;
+      const want = en(key);
+      ['zh', 'ur'].forEach((lang, i) => {
+        const got = tr(cols[i] || '', UNITS[lang]); if (got.length !== want.length) return;
+        got.forEach((g, j) => { const w = want[g.pos ?? j]; if (w !== '?' && g.u !== '?' && w !== g.u) bad.push(`${lang}: ${key} → ${cols[i]}`); });
+      });
+    }
+  }
+  assert.deepEqual([...new Set(bad)], []);
+});
+
 await test('sync merge never drops entries', () => {
   const a = { days: { d1: { xpToday: 10, meals: [], checks: {} } }, weights: [{ date: '2026-01-01', kg: 62 }], pf: { sessions: [{ date: 'd1', at: 1 }] }, game: { xp: 100, badges: { a: 1 } }, editedAt: 1 };
   const b = { days: { d2: { xpToday: 5, meals: [], checks: {} } }, weights: [{ date: '2026-01-08', kg: 62.3 }], pf: { sessions: [{ date: 'd2', at: 2 }] }, game: { xp: 80, badges: { b: 1 } }, editedAt: 2 };

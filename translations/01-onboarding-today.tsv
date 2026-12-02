@@ -15,7 +15,7 @@ Your name	你的名字	آپ کا نام
 Your sleep anchor	你的睡眠锚点	آپ کا نیند کا لنگر
 Your schedule is random right now — so first we lock	你现在的作息很不规律——所以我们先固定	ابھی آپ کا معمول بے ترتیب ہے — اس لیے پہلے ہم طے کرتے ہیں
 one wake-up time	一个起床时间	ایک جاگنے کا وقت
-, every day. Bedtime then shifts # min earlier every # days.	，每天都一样。然后每 # 天把就寝时间提前 # 分钟。	، روزانہ۔ پھر سونے کا وقت ہر # دن بعد # منٹ پہلے ہوتا جائے گا۔
+, every day. Bedtime then shifts # min earlier every # days.	，每天都一样。然后每 {2} 天把就寝时间提前 {1} 分钟。	، روزانہ۔ پھر سونے کا وقت ہر {2} دن بعد {1} منٹ پہلے ہوتا جائے گا۔
 Wake-up time I can hit every day	我每天都能做到的起床时间	جاگنے کا وقت جو میں روز پورا کر سکوں
 When do you usually fall asleep now?	你现在通常几点睡着？	آج کل آپ عموماً کب سوتے ہیں؟
 Prayer times	礼拜时间	نماز کے اوقات
@@ -138,7 +138,7 @@ This week’s challenge	本周挑战	اس ہفتے کا چیلنج
 # day left	还剩 # 天	# دن باقی
 Last day	最后一天	آخری دن
 Complete	已完成	مکمل
-Wake within # min of your anchor, # days	# 天在锚点时间前后 # 分钟内起床	# دن، لنگر کے # منٹ کے اندر جاگیں
+Wake within # min of your anchor, # days	{2} 天在锚点时间前后 {1} 分钟内起床	{2} دن، لنگر کے {1} منٹ کے اندر جاگیں
 A fixed wake time is what pulls a random schedule into shape.	固定的起床时间能把混乱的作息拉回正轨。	جاگنے کا مقررہ وقت ہی بے ترتیب معمول کو درست کرتا ہے۔
 Fajr	晨礼	فجر
 Sunrise	日出	طلوع آفتاب

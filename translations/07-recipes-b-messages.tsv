@@ -243,7 +243,7 @@ Wind down	放松	آرام کریں
 Lights low, screens away	调暗灯光，放下屏幕	روشنی کم، اسکرین دور
 Bedtime	就寝	سونے کا وقت
 Target reached — hold it	已达目标——保持住	ہدف حاصل — برقرار رکھیں
-Moving # min earlier every # days	每 # 天提前 # 分钟	ہر # دن بعد # منٹ پہلے
+Moving # min earlier every # days	每 {2} 天提前 {1} 分钟	ہر {2} دن بعد {1} منٹ پہلے
 Iftar	开斋	افطار
 Suhoor	封斋饭	سحری
 Late meal	夜宵	رات کا کھانا
@@ -290,7 +290,7 @@ PF sessions	盆底肌训练	PF سیشن
 days # L+	天饮水 # 升以上	دن # لیٹر+
 Close	关闭	بند کریں
 Last week	上周	پچھلا ہفتہ
-# of # days on track	# 天中有 # 天达标	# میں سے # دن درست راستے پر
+# of # days on track	{2} 天中有 {1} 天达标	# میں سے # دن درست راستے پر
 pelvic-floor sessions	次盆底肌训练	پیلوک فلور سیشن
 Start this week	开始本周	یہ ہفتہ شروع کریں
 Level #: # minutes a day	等级 #：每天 # 分钟	لیول #: روزانہ # منٹ

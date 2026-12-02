@@ -90,7 +90,7 @@ Avg fluids	平均饮水	اوسط مشروبات
 Avg sleep	平均睡眠	اوسط نیند
 Coffee/day	每日咖啡	روزانہ کافی
 Morning erections noticed	注意到晨勃	صبح کا تناؤ محسوس ہوا
-# of # logged nights	记录的 # 晚中有 #	# درج راتوں میں سے #
+# of # logged nights	记录的 {2} 晚中有 {1} 晚	# درج راتوں میں سے #
 Pelvic-floor sessions	盆底肌训练次数	پیلوک فلور سیشن
 Weight	体重	وزن
 Weekly self-check scores	每周自评分数	ہفتہ وار خود جائزہ اسکور
@@ -210,7 +210,7 @@ Most are unregulated and some contain hidden drugs. Real hormone problems need a
 The # AM scroll	凌晨 # 点的刷屏	رات # بجے کا اسکرول
 Bright screens and endless feeds after midnight push your body clock later. Revive goes into wind-down mode at night for exactly this reason.	午夜后的亮屏和无尽信息流会把生物钟往后推。Revive 晚上进入放松模式正是为此。	آدھی رات کے بعد روشن اسکرینیں اور نہ ختم ہونے والی فیڈز جسمانی گھڑی کو پیچھے دھکیلتی ہیں۔ اسی لیے Revive رات کو آرام کے موڈ میں چلی جاتی ہے۔
 Drink your calories when appetite is low	没胃口时就“喝”热量	بھوک کم ہو تو کیلوریز پی لیں
-If eating feels like a chore, liquid calories go down easier: milk, smoothies, protein milk. # kcal in # minutes.	吃饭觉得费劲时，喝下去的热量更容易：牛奶、奶昔、蛋白奶。# 分钟搞定 # 千卡。	اگر کھانا بوجھ لگے تو مائع کیلوریز آسانی سے اترتی ہیں: دودھ، اسموتھی، پروٹین دودھ۔ # منٹ میں # کیلوریز۔
+If eating feels like a chore, liquid calories go down easier: milk, smoothies, protein milk. # kcal in # minutes.	吃饭觉得费劲时，喝下去的热量更容易：牛奶、奶昔、蛋白奶。{2} 分钟搞定 {1} 千卡。	اگر کھانا بوجھ لگے تو مائع کیلوریز آسانی سے اترتی ہیں: دودھ، اسموتھی، پروٹین دودھ۔ {2} منٹ میں {1} کیلوریز۔
 Exertion symptoms = stop	运动时出现症状 = 立即停止	مشقت میں علامات = رک جائیں
 If you get chest pain, pressure, fainting, or bad breathlessness during activity: stop, rest, and get checked. In China, emergency is #.	活动中如出现胸痛、胸闷、晕厥或严重气短：停下、休息、去检查。中国的急救电话是 #。	سرگرمی کے دوران سینے میں درد، دباؤ، بے ہوشی یا شدید سانس پھولنے پر: رکیں، آرام کریں اور معائنہ کروائیں۔ چین میں ایمرجنسی نمبر # ہے۔
 Worry + losing interest deserves attention	焦虑 + 兴趣减退值得重视	فکر اور دلچسپی ختم ہونا توجہ چاہتے ہیں
