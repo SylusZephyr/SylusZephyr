@@ -494,6 +494,7 @@ export default {
 "Chili-yogurt sauce": "辣味酸奶酱",
 "Chocolate Banana Baked Oats": "巧克力香蕉烤燕麦",
 "Chongqing 重庆": "重庆",
+"Choose how many cycles you completed": "请选择完成了几个循环",
 "Choose “Show prayer times” or “Not now”": "请选择“显示礼拜时间”或“暂不”",
 "Chop herbs very finely (or pound in a bag). Mix with yogurt, garlic-ginger, lemon, chili and salt.": "香草切得很碎（或装袋捣碎）。和酸奶、蒜姜泥、柠檬、辣椒、盐拌匀。",
 "Chop nuts finely (bag + rolling pin works). Mash everything together with a fork.": "坚果切碎（装袋用擀面杖敲也行）。用叉子把所有材料压在一起。",
