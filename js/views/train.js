@@ -202,7 +202,7 @@ function walkSheet(k, rerender) {
       sh.querySelector('[data-save]').onclick = () => {
         const v = Number(sh.querySelector('#walk-min').value);
         if (!Number.isInteger(v) || v < 0 || v > 600) { UI.toast('Enter 0 to 600 minutes', ''); return; }
-        d.walkMin = v; S.save(); close(); checkWalkLevel(); rerender();
+        S.setCount(d, 'walkMin', v); S.save(); close(); checkWalkLevel(); rerender();
       };
     },
   });
@@ -234,13 +234,13 @@ export function bind(root, _, { rerender }) {
   root.querySelectorAll('[data-wk]').forEach((b) => b.onclick = () => { st.pf.weekShift = Math.max(1, Math.min(12, pfWeek() + +b.dataset.wk)) - autoWeek(st.pf.sessions); S.save(); rerender(); });
   root.querySelectorAll('[data-walkday]').forEach((b) => b.onclick = () => walkSheet(b.dataset.walkday, rerender));
   root.querySelectorAll('[data-walk]').forEach((b) => b.onclick = (ev) => {
-    const m = +b.dataset.walk; const d = S.day(); d.walkMin = (d.walkMin || 0) + m; st.walks = st.walks || []; st.walks.push({ date: S.dayKey(), min: m });
+    const m = +b.dataset.walk; const d = S.day(); S.setCount(d, 'walkMin', (d.walkMin || 0) + m); st.walks = st.walks || []; st.walks.push({ date: S.dayKey(), min: m });
     // Undo puts back everything this tap changed: points, the outdoors essential and a level-up.
     const xpKey = `walk_${st.walks.length}`; const hadOutdoors = !!d.checks.outdoors;
     const plan = st.walkPlan ? { level: st.walkPlan.level, weeks: { ...st.walkPlan.weeks } } : null;
     S.save(); G.award(xpKey, 10 + m, ev); if (!hadOutdoors) G.setEssential('outdoors', true, ev); checkWalkLevel(); rerender();
     UI.undoToast(`Walk logged · ${d.walkMin} min today`, () => {
-      d.walkMin = Math.max(0, d.walkMin - m); st.walks.pop(); G.revoke(xpKey);
+      S.setCount(d, 'walkMin', Math.max(0, d.walkMin - m)); st.walks.pop(); G.revoke(xpKey);
       if (!hadOutdoors) G.setEssential('outdoors', false);
       if (plan) st.walkPlan = plan;
       S.save(); rerender();

@@ -1,6 +1,6 @@
 // Merges two copies of the app state (this device vs. the cloud) without losing entries.
 // Rules: days keep whichever copy has more activity; lists are unioned by a stable key;
-// counters take the max; profile/settings follow the copy edited most recently.
+// counters take the max (water and walking minutes: the latest edit); profile/settings follow the copy edited most recently.
 
 const LOCAL_ONLY = ['lock', 'closedDays', 'remindersSyncedFor', 'nativeReminders', 'lastExportAt'];
 
@@ -28,6 +28,15 @@ export function mergeDay(a, b) {
   out.xpLog = { ...(other.xpLog || {}), ...(main.xpLog || {}) };
   out.xpToday = Object.values(out.xpLog).reduce((s, x) => s + (+x || 0), 0) || Math.max(main.xpToday || 0, other.xpToday || 0);
   for (const k of ['pf', 'walkMin', 'breath', 'cookedCount']) if (main[k] != null || other[k] != null) out[k] = Math.max(main[k] || 0, other[k] || 0);
+  // Water and walking minutes can be corrected downwards: when both copies know when they were
+  // set, the later one wins. Copies from before 7.20 have no time and keep the larger value.
+  out.setAt = { ...(other.setAt || {}), ...(main.setAt || {}) };
+  for (const k of ['waterMl', 'walkMin']) {
+    const ta = a.setAt?.[k]; const tb = b.setAt?.[k];
+    if (ta && tb) { const [win, at] = ta >= tb ? [a, ta] : [b, tb]; out[k] = win[k] || 0; out.setAt[k] = at; }
+    else out.setAt[k] = Math.max(ta || 0, tb || 0) || undefined;
+  }
+  if (!Object.values(out.setAt).some(Boolean)) delete out.setAt;
   out.sleep = main.sleep?.wake ? main.sleep : other.sleep?.wake ? other.sleep : main.sleep || other.sleep;
   for (const k of ['energy', 'mood', 'appetite', 'notes']) if (main[k] == null && other[k] != null) out[k] = other[k];
   return out;
