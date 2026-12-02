@@ -97,7 +97,10 @@ export function render() {
   <section class="card ${w.cleared ? '' : 'danger'}">
     <div class="row between"><div class="kicker m0">${w.cleared ? `Level ${w.level} of ${CARDIO.length}` : 'Gentle walks only until a doctor clears you'}</div><span class="small muted nowrap">${w.hit} of 5 days</span></div>
     <h3 class="mt8">${w.c.min} minutes a day</h3><p class="small muted">${UI.esc(w.c.t)}.${w.cleared && w.level < CARDIO.length ? ` Five days on target this week moves you to ${CARDIO[w.level].min} minutes.` : ''}</p>
-    <div class="walk-week mt12">${w.days.map((k, i) => `<div class="ww ${k === S.dayKey() ? 'today' : ''} ${k > S.dayKey() ? 'future' : ''}"><div class="col-bar"><i style="height:${Math.min(100, Math.round(w.mins[i] / w.c.min * 100))}%" class="${w.mins[i] >= w.c.min ? 'hit' : ''}"></i></div><span>${S.dayInitial(k)}</span></div>`).join('')}</div>
+    <div class="walk-week mt12">${w.days.map((k, i) => { const bar = `<div class="col-bar"><i style="height:${Math.min(100, Math.round(w.mins[i] / w.c.min * 100))}%" class="${w.mins[i] >= w.c.min ? 'hit' : ''}"></i></div><span>${S.dayInitial(k)}</span>`;
+      // Past days and today open an editor, so a mistaken tap can be fixed after the undo toast is gone.
+      return k > S.dayKey() ? `<div class="ww future">${bar}</div>`
+        : `<button type="button" class="ww ${k === S.dayKey() ? 'today' : ''}" data-walkday="${k}">${bar}<span class="visually-hidden">${w.mins[i]} min</span></button>`; }).join('')}</div>
     <div class="grid3 mt12">${[5, 10, 15].map((m) => `<button class="btn sm" data-walk="${m}">+${m} min</button>`).join('')}</div>
     ${w.cleared ? '' : `<p class="small muted mt12">You reported chest pain, breathlessness or dizziness on exertion. Walk at a pace where you can talk. Mark yourself cleared in <a href="#me/medical">Medical</a> once a doctor has checked you.</p>`}
     <p class="tiny muted mt8">Stop and call ${Region.region().ambulance} for chest pain or pressure, fainting, or severe breathlessness.</p>
@@ -190,6 +193,21 @@ function runSession(rerender) {
   });
 }
 
+function walkSheet(k, rerender) {
+  const d = S.day(k);
+  UI.openSheet(`<h2>Walking</h2><p class="muted small">${S.prettyDate(k, { weekday: 'long', month: 'long', day: 'numeric' })}</p>
+    <div class="field"><label for="walk-min">Minutes walked</label><input id="walk-min" type="number" inputmode="numeric" min="0" max="600" step="1" value="${d.walkMin || 0}"></div>
+    <button class="btn primary block mt16" data-save>Save</button>`, {
+    onMount: (sh, close) => {
+      sh.querySelector('[data-save]').onclick = () => {
+        const v = Number(sh.querySelector('#walk-min').value);
+        if (!Number.isInteger(v) || v < 0 || v > 600) { UI.toast('Enter 0 to 600 minutes', ''); return; }
+        d.walkMin = v; S.save(); close(); checkWalkLevel(); rerender();
+      };
+    },
+  });
+}
+
 function controlSheet(rerender) {
   UI.openSheet(`<h2>Control practice</h2>
     <p class="muted small">Solo stop–start practice: build arousal to ~7/10, stop and breathe slowly until it drops to ~4, then resume. Aim for 3–4 cycles. See “Stop–start technique” in Learn.</p>
@@ -214,6 +232,7 @@ export function bind(root, _, { rerender }) {
   root.querySelector('[data-breath]').onclick = () => Sh.breathing({ onDone: rerender });
   root.querySelector('[data-control]').onclick = () => controlSheet(rerender);
   root.querySelectorAll('[data-wk]').forEach((b) => b.onclick = () => { st.pf.weekShift = Math.max(1, Math.min(12, pfWeek() + +b.dataset.wk)) - autoWeek(st.pf.sessions); S.save(); rerender(); });
+  root.querySelectorAll('[data-walkday]').forEach((b) => b.onclick = () => walkSheet(b.dataset.walkday, rerender));
   root.querySelectorAll('[data-walk]').forEach((b) => b.onclick = (ev) => {
     const m = +b.dataset.walk; const d = S.day(); d.walkMin = (d.walkMin || 0) + m; st.walks = st.walks || []; st.walks.push({ date: S.dayKey(), min: m });
     // Undo puts back everything this tap changed: points, the outdoors essential and a level-up.
