@@ -546,7 +546,14 @@ const untranslated = (p) => p.evaluate((allowed) => {
 for (const loc of ['zh', 'ur']) {
   await test(`${loc === 'zh' ? 'Chinese' : 'Urdu'}: every screen and sheet is translated`, async (p) => {
     await ready(p, { locale: loc });
+    // Every ingredient on the shopping list, so every unit ("10 pcs", "500 g", "jar") is checked.
+    await p.evaluate(async () => { const { INGREDIENTS } = await import('./js/data/ingredients.js'); const S = window.__revive.S;
+      S.get().shopping = INGREDIENTS.map((i) => ({ id: i.id, done: false })); S.saveNow(); });
     const left = new Map();
+    // Units sit next to the Chinese name, which the general check lets through: check them on their own.
+    await go(p, 'cook/shop');
+    const units = await p.$$eval('.shop-row .zh span', (els) => els.map((e) => e.textContent).filter((t) => /[A-Za-z]{2}/.test(t)));
+    assert.deepEqual([...new Set(units)], [], 'shopping-list units in English');
     const note = async (where) => { for (const t of await untranslated(p)) if (!left.has(t)) left.set(t, where); };
     for (const r of ROUTES) {
       await go(p, r); await note(r);
