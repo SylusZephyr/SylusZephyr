@@ -578,6 +578,16 @@ await test('Urdu cook mode: "Step 4 of 5" reads right to left like the step it l
   assert.equal(r.n, 'rtl'); assert.ok(Math.abs(r.nr - r.tr) <= 2, `counter ends at ${r.nr}, step text at ${r.tr}`);
 });
 
+await test('Reminders on the web: iPhone steps on an iPhone, calendar-file steps on a PC or Android', async (p) => {
+  await ready(p); await go(p, 'me/reminders');
+  assert.match(await p.textContent('#screen'), /Add to iPhone Calendar/); // the test browser is an iPhone
+  // A Windows PC gets the calendar-file steps, with no iPhone or Safari in them.
+  await p.evaluate(() => { Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130' }); Object.defineProperty(navigator, 'maxTouchPoints', { get: () => 0 }); });
+  await go(p, 'today'); await go(p, 'me/reminders');
+  const pc = await p.textContent('#screen');
+  assert.match(pc, /Save calendar file/); assert.match(pc, /Outlook/); assert.doesNotMatch(pc, /iPhone|Safari/);
+});
+
 await test('Doctor summary counts only days with something logged, and says so when a section is empty', async (p) => {
   await ready(p);
   // Opening the app on a day creates it empty; two such days plus one with breakfast ticked.

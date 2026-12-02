@@ -154,7 +154,7 @@ function main() {
     ${!Cloud.getConfig() && !Cloud.status.user ? '' : item('me/account', UI.ICON.me, Cloud.status.user ? 'Account & sync' : 'Sign in & sync devices', Cloud.status.user ? `${UI.esc(Cloud.status.user.email || 'Signed in')} · ${Cloud.status.lastSync ? 'synced ' + ago(Cloud.status.lastSync) : 'syncing…'}` : 'Phone, PC and Android stay in step')}
     ${item('me/medical', UI.ICON.doctor, 'Medical & follow-up', `${open} questions for your doctor · ${st.medical.labs.length} lab results`)}
     ${item('me/summary', UI.ICON.list, 'Doctor summary', 'One-page report of your last 4 weeks')}
-    ${item('me/reminders', UI.ICON.clock, 'Reminders', Native.isNative ? (st.nativeReminders ? 'Notifications on' : 'Turn on daily notifications') : 'Add daily alerts to iPhone Calendar')}
+    ${item('me/reminders', UI.ICON.clock, 'Reminders', Native.isNative ? (st.nativeReminders ? 'Notifications on' : 'Turn on daily notifications') : (isIOS() ? 'Add daily alerts to iPhone Calendar' : 'Add daily alerts to your calendar'))}
     ${item('me/prayer', UI.ICON.crescent, 'Prayer times & Ramadan', Pr.settings().enabled ? `<span>${UI.esc(Pr.settings().cityName)}</span> · <span>${Pr.fasting() ? 'Fasting mode on' : Pr.next().label}</span> <span>${S.prettyTime(Pr.next().clock)}</span>` : 'Off · offline, no location needed')}
     ${item('me/saved', UI.ICON.bookmark, 'Library', `${TIPS.length} short reads · ${st.savedTips.length} saved`)}
     ${Native.isNative || window.reviveDesktop ? '' : item('me/install', UI.ICON.share, 'Install on iPhone or PC', 'Home Screen · Windows app · offline')}
@@ -241,6 +241,9 @@ function summary() {
   <div id="print-html" hidden data-doc-lang="${docLang}" lang="${docLang}">${html}</div>`;
 }
 
+// Calendar reminders on the web: the steps differ between iPhone (Safari opens the file and adds the
+// events) and everything else (the file is saved, then opened or imported into a calendar).
+const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 function reminders() {
   const st = S.get(); st.reminderPrefs = st.reminderPrefs || {};
   const list = ICS.reminderList().map((r) => ({ ...r, on: st.reminderPrefs[r.id] ?? r.on }));
@@ -248,16 +251,21 @@ function reminders() {
   <div class="card"><div class="list-item"><div class="grow"><b>Notifications</b><div class="muted small">${st.nativeReminders ? 'On — they follow your sleep plan automatically' : 'Off'}</div></div><button class="toggle ${st.nativeReminders ? 'on' : ''}" data-nativerem></button></div></div>
   <div class="card tight">${list.map((r) => `<div class="list-item"><div class="grow"><b>${UI.esc(r.title)}</b><div class="muted small">${S.prettyTime(r.time)} daily</div></div><button class="toggle ${r.on ? 'on' : ''}" data-rem="${r.id}" aria-label="toggle"></button></div>`).join('')}</div>
   <div class="notice">Times update by themselves as your bedtime shifts earlier. Turn individual reminders on or off above.</div>`;
-  return `<div class="topbar">${back()}<div class="grow"><h1 class="h-sub">Reminders</h1><div class="sub">Free daily alerts via iPhone Calendar</div></div></div>
+  const ios = isIOS();
+  return `<div class="topbar">${back()}<div class="grow"><h1 class="h-sub">Reminders</h1><div class="sub">${ios ? 'Free daily alerts via iPhone Calendar' : 'Free daily alerts in your own calendar'}</div></div></div>
   <div class="card tight">${list.map((r) => `<div class="list-item"><div class="grow"><b>${UI.esc(r.title)}</b><div class="muted small">${S.prettyTime(r.time)} daily</div></div><button class="toggle ${r.on ? 'on' : ''}" data-rem="${r.id}" aria-label="toggle"></button></div>`).join('')}</div>
-  <button class="btn primary block" data-ics>Add to iPhone Calendar</button>
+  <button class="btn primary block" data-ics>${ios ? 'Add to iPhone Calendar' : 'Save calendar file'}</button>
   <button class="btn block mt8" data-icsshare>Didn’t open? Share the file instead</button>
-  <div class="card mt12"><div class="kicker">How it works</div><div class="small lh16">
+  ${ios ? '' : `<div class="card mt12"><div class="kicker">How it works</div><div class="small lh16">
+    1. Tap the button above: your browser saves <b>Revive.ics</b>.<br>
+    2. Open it. Outlook and Windows Calendar add the events straight away; in Google Calendar use Settings → Import &amp; export → Import.<br>
+    3. Each one repeats daily with an alert, from your current sleep plan. When your bedtime shifts (every 3 days), import the file again.</div></div>`}
+  ${!ios ? '' : `<div class="card mt12"><div class="kicker">How it works</div><div class="small lh16">
     1. Tap the button above → Safari shows the calendar events → tap <b>Add All</b>.<br>
     2. Each one repeats daily with an alert. They come from your current sleep plan.<br>
     3. When your bedtime shifts (every 3 days), delete the “Revive” events in Calendar and add them again — or just keep them; meals follow your fixed wake time.<br>
     4. Tip: Calendar → Calendars → put them in a new calendar named <b>Revive</b> so they are easy to remove.<br><br>
-    <b>Optional — Shortcuts:</b> Shortcuts app → Automation → <i>Time of Day</i> (your wake time) → <i>Open App</i> → Safari → Revive. It opens Revive every morning.</div></div>`;
+    <b>Optional — Shortcuts:</b> Shortcuts app → Automation → <i>Time of Day</i> (your wake time) → <i>Open App</i> → Safari → Revive. It opens Revive every morning.</div></div>`}`;
 }
 
 function badges() {
@@ -498,7 +506,7 @@ export function bind(root, parts, { rerender }) {
     if (Native.isNative) return;
     root.querySelector('[data-ics]').onclick = () => {
       const list = ICS.reminderList().map((r) => ({ ...r, on: st.reminderPrefs[r.id] ?? r.on }));
-      ICS.downloadICS(list); G.award('reminders_setup', 30, null); UI.toast('Opening Calendar…', '');
+      ICS.downloadICS(list); G.award('reminders_setup', 30, null); UI.toast(isIOS() ? 'Opening Calendar…' : 'Calendar file saved', '');
     };
     root.querySelector('[data-icsshare]').onclick = async () => {
       const list = ICS.reminderList().map((r) => ({ ...r, on: st.reminderPrefs[r.id] ?? r.on }));
