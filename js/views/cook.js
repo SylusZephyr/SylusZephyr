@@ -197,11 +197,11 @@ function shopView() {
   return `<div class="topbar"><a class="icon-btn" href="#cook" aria-label="Back">${UI.ICON.back}</a><div class="grow"><h1 class="h-sub">Shopping list</h1><div class="sub">${total ? `About ¥${total} to buy · ` : ''}Budget ¥${weekly} a week</div></div></div>
   ${items.length ? `<div class="card tight"><div class="row between small"><span class="muted">${bought} of ${items.length} bought</span><b>~¥${total}</b></div><div class="lvlbar mt8"><i style="width:${Math.round(bought / items.length * 100)}%;background:var(--green)"></i></div></div>` : ''}
   ${total > weekly ? '<div class="notice mb12">This list is over your weekly budget. Spices and protein powder last for weeks, so it evens out.</div>' : ''}
-  ${items.length ? `<div class="card ess-list">${items.map((x) => `<button class="check ${x.done ? 'done' : ''} w100 ts" data-shop="${x.id}"><span class="box">${UI.ICON.check}</span><span class="label">${UI.esc(x.g.name)}<span class="zh muted small db">${UI.esc(x.g.zh)} · ${x.g.unit}</span></span><span class="muted small">¥${x.g.price}</span></button>`).join('')}</div>`
+  ${items.length ? `<div class="card ess-list">${items.map((x) => `<div class="shop-row"><button class="check ${x.done ? 'done' : ''} ts" data-shop="${x.id}"><span class="box">${UI.ICON.check}</span><span class="label">${UI.esc(x.g.name)}<span class="zh muted small db">${UI.esc(x.g.zh)} · ${x.g.unit}</span></span><span class="muted small">¥${x.g.price}</span></button><button class="icon-btn sz32" data-unshop="${x.id}" aria-label="Remove">${UI.ICON.close}</button></div>`).join('')}</div>`
     : `<div class="card empty-state"><span class="es-ico">${UI.ICON.cart}</span><b>Your list is empty</b><p class="small muted">Open a recipe and tap “Add to list”, or plan your week to get one list for everything.</p><a class="btn sm mt12" href="#cook/plan">Plan your week</a></div>`}
   <div class="section-title">Always-stocked essentials</div>
   <div class="chips">${['eggs', 'cooked_chicken', 'shouzhuabing', 'tortilla', 'yogurt', 'milk', 'banana', 'instant_rice', 'frozen_veg', 'chicken_thigh'].map((id) => `<button class="chip" data-addshop="${id}">${UI.ICON.plus.replace('<svg', '<svg width="14" height="14"')}${UI.esc(ING[id].name)}</button>`).join('')}</div>
-  ${items.length ? '<div class="grid2 mt16"><button class="btn" data-shopclear>Clear bought</button><button class="btn primary" data-shopstock>Move bought to pantry</button></div>' : ''}
+  ${bought ? '<div class="grid2 mt16"><button class="btn" data-shopclear>Clear bought</button><button class="btn primary" data-shopstock>Move bought to pantry</button></div>' : ''}
   <div class="notice mt16">Hema 盒马 and Meituan Grocery 美团买菜 deliver in about 30 minutes. Search the Chinese names above.</div>`;
 }
 
@@ -326,9 +326,12 @@ export function bind(root, parts, { rerender }) {
     st.shopping = st.shopping || [];
     root.querySelectorAll('[data-shop]').forEach((b) => b.onclick = () => { const x = st.shopping.find((y) => y.id === b.dataset.shop); x.done = !x.done; S.save(); rerender(); });
     root.querySelectorAll('[data-addshop]').forEach((b) => b.onclick = () => { if (!st.shopping.some((x) => x.id === b.dataset.addshop)) { st.shopping.push({ id: b.dataset.addshop, done: false }); S.save(); rerender(); } });
-    root.querySelector('[data-shopclear]')?.addEventListener('click', () => { st.shopping = st.shopping.filter((x) => !x.done); S.save(); rerender(); });
+    // Removing items can be undone: the list goes back exactly as it was.
+    const withUndo = (msg, change) => { const before = st.shopping.map((x) => ({ ...x })); change(); S.save(); rerender(); UI.undoToast(msg, () => { st.shopping = before; S.save(); rerender(); }); };
+    root.querySelectorAll('[data-unshop]').forEach((b) => b.onclick = () => { const id = b.dataset.unshop; withUndo(`${tr('Removed')}: ${tr(ING[id]?.name || '')}`, () => { st.shopping = st.shopping.filter((x) => x.id !== id); }); });
+    root.querySelector('[data-shopclear]')?.addEventListener('click', () => withUndo('Bought items cleared', () => { st.shopping = st.shopping.filter((x) => !x.done); }));
     root.querySelector('[data-shopstock]')?.addEventListener('click', () => {
-      const bought = st.shopping.filter((x) => x.done).map((x) => x.id); st.pantry = [...new Set([...st.pantry, ...bought])];
+      const bought = st.shopping.filter((x) => x.done).map((x) => x.id); if (!bought.length) return; st.pantry = [...new Set([...st.pantry, ...bought])];
       st.shopping = st.shopping.filter((x) => !x.done); S.save(); UI.toast(`${bought.length} items added to pantry`, ''); G.award(`shop_${S.dayKey()}`, 15, null, { silent: true }); rerender();
     });
   }
