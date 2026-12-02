@@ -548,6 +548,16 @@ await test('Outside China: no yuan prices, budget, Chinese shop names or Meituan
   assert.equal(await p.evaluate(() => window.__revive.S.get().profile.age), 31);
 });
 
+await test('Track: a new user\'s 6-month calendar marks the days before they started, and the heading claims nothing', async (p) => {
+  await ready(p);
+  await p.evaluate(() => { const S = window.__revive.S; const st = S.get(); st.createdAt = Date.now(); for (const k of Object.keys(st.days)) if (k < S.dayKey()) delete st.days[k]; S.saveNow(); });
+  await go(p, 'track');
+  const r = await p.evaluate(() => ({ before: document.querySelectorAll('.yheat i.before').length, plain: document.querySelectorAll('.yheat i:not(.before):not(.future):not(.today)').length, head: [...document.querySelectorAll('.kicker')].map((k) => k.textContent).find((t) => /month/.test(t)) }));
+  assert.ok(r.before > 150, `days before the start should be marked: ${r.before}`);
+  assert.equal(r.plain, 0, 'no day before today counts as missed on day one');
+  assert.equal(r.head, 'Last 6 months');
+});
+
 await test('Doctor summary counts only days with something logged, and says so when a section is empty', async (p) => {
   await ready(p);
   // Opening the app on a day creates it empty; two such days plus one with breakfast ticked.

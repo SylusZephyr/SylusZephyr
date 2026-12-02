@@ -54,11 +54,12 @@ function yearCard() {
     if (k > today) { cells.push('<i class="future"></i>'); continue; }
     const n = G.essentialsDone(k);
     if (k >= created) { counted++; if (n) active++; if (n >= 5) secured++; if (n >= 7) perfect++; }
-    cells.push(`<i class="${n >= 7 ? 'l4' : n >= 5 ? 'l3' : n >= 3 ? 'l2' : n >= 1 ? 'l1' : ''} ${k === today ? 'today' : ''}" title="${S.prettyDate(k)}: ${n}/7"></i>`);
+    // Days before the person started aren't missed days: draw them faded, like the future.
+    cells.push(`<i class="${n >= 7 ? 'l4' : n >= 5 ? 'l3' : n >= 3 ? 'l2' : n >= 1 ? 'l1' : k < created ? 'before' : ''} ${k === today ? 'today' : ''}" title="${S.prettyDate(k)}: ${n}/7"></i>`);
   }
   const months = []; let lastM = -1;
   for (let w = 0; w < weeks; w++) { const d = S.keyToDate(S.addDays(start, w * 7)); if (d.getMonth() !== lastM) { months.push({ w, l: d.toLocaleDateString(S.uiLocale(), { month: 'short' }) }); lastM = d.getMonth(); } }
-  return `<div class="card"><div class="row between"><div class="kicker">6 months of showing up</div><span class="small muted">${secured} streak days</span></div>
+  return `<div class="card"><div class="row between"><div class="kicker">Last 6 months</div><span class="small muted">${secured} streak days</span></div>
     <div class="yheat-months" aria-hidden="true">${months.map((m) => `<span class="tiny muted" style="grid-column:${m.w + 1}">${m.l}</span>`).join('')}</div>
     <div class="yheat" role="img" aria-label="${secured} days with 5 or more essentials in the last 6 months">${cells.join('')}</div>
     <div class="row between mt8"><span class="tiny muted">${counted ? Math.round(active / counted * 100) : 0}% of days active · ${perfect} perfect</span>
