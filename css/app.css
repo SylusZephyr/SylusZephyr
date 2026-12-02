@@ -968,6 +968,8 @@ html[lang="ur"] body { font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastalee
 html[lang="ur"] h1,
 html[lang="ur"] h2,
 html[lang="ur"] h3 { line-height: 1.8; letter-spacing: 0; }
+/* Styles that set their own tighter line height would crowd Nastaliq's stacked letters. */
+html[lang="ur"] :is(.notice, .rcard .name, .cookmode .stepbig .txt, .side-foot, .t-head h1, .moment p, .steps-list, details.learn p, .goals li, .review-focus p, .lh16) { line-height: 1.9; }
 .lang-pick button[lang="ur"] { font-family: "Noto Nastaliq Urdu", "Urdu Typesetting", sans-serif; }
 [dir="rtl"] .chev svg,
 [dir="rtl"] .icon-btn.back svg,
