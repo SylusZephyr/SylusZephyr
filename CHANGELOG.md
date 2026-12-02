@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.26.0
+- Chinese: "All in pantry" is translated, and ingredients, shopping items and delivery dishes no longer show their Chinese name twice.
+- Urdu cook mode: the step counter sits on the right with the step it labels.
+
 ## 7.25.0
 - Logging sleep late at night no longer pre-fills "woke up" with the time now (which saved a 20-hour night); a night under 1 hour or over 16 hours isn't saved.
 - Chinese food search: 鸡蛋 finds the omelette too, as "egg" does in English.
