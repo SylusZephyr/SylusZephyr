@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.24.0
+- Urdu reads more easily: Nastaliq text gets the line height it needs everywhere, including notices, lists and the first-run screens.
+- Track's 6-month calendar is headed "Last 6 months" and no longer shows the days before you started as missed days.
+
 ## 7.23.0
 - Choosing 简体中文 or اردو on the first screen now sticks; the reload used to put English back.
 - Chinese and Urdu: ten lines had numbers paired with the wrong unit (bedtime "3 min earlier every 15 days" instead of 15 min every 3 days); fixed and now checked automatically.
