@@ -302,6 +302,7 @@ export default {
 "Air-fryer chicken curry with paratha, or anything with protein.": "ایئر فرائر چکن کری پراٹھے کے ساتھ، یا کوئی بھی پروٹین والی چیز۔",
 "All": "سب",
 "All # essentials in a day": "ایک دن میں تمام # ضروری کام",
+"All in pantry": "سب کچھ موجود ہے",
 "All recipes": "تمام تراکیب",
 "All seven done today": "آج ساتوں مکمل",
 "Allow notifications in iPhone Settings → Revive": "آئی فون سیٹنگز ← Revive میں نوٹیفیکیشن کی اجازت دیں",
