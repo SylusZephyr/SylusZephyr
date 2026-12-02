@@ -1,5 +1,10 @@
 # Changelog
 
+## 7.20.0
+- Sync: lowering a day's water or walking minutes on one device is no longer undone by the other; the latest change wins.
+- Undo takes back everything a tap did: points for water and one-tap meals, and the "No coffee after cutoff" tick a late coffee removed.
+- Track: removing your only breakfast, lunch or dinner unticks it, and "Shift 30 min earlier" for sleep can be undone.
+
 ## 7.19.0
 - Train: moving the program week no longer freezes the 12-week pelvic-floor plan; it keeps advancing every week from where you set it.
 - Walking: tap any day of the week (up to today) to correct its minutes. Undoing a walk also takes back its points, the outdoors tick and any level-up it caused.
