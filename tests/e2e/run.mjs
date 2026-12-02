@@ -472,6 +472,29 @@ await test('Track: removing the last breakfast unticks it, and a 30-minute sleep
   assert.deepEqual(r, ['07:30', '23:30', xp]);
 });
 
+await test('Weigh-in: a missed day can be logged, and a correction is compared with the weight before it', async (p) => {
+  await p.clock.install({ time: new Date('2026-12-02T09:00:00') });
+  await ready(p);
+  await p.evaluate(() => { const S = window.__revive.S; S.get().weights = [{ date: '2026-11-18', kg: 72 }]; S.saveNow(); });
+  await go(p, 'track'); await p.click('[data-tab="body"]');
+  // A badge or milestone screen can follow a save: dismiss it before the next weigh-in.
+  const open = async () => { await p.waitForTimeout(800); await clear(p); await p.click('[data-weigh]'); await p.waitForSelector('#wdate'); await p.waitForTimeout(400); };
+  // Toasts queue, so wait for the one expected rather than reading whatever is showing.
+  const sawToast = (text) => p.waitForFunction((t) => (document.querySelector('#toast-root')?.textContent || '').includes(t), text, { timeout: 8000 }).then(() => true, () => false);
+  // Forgot last Wednesday's weigh-in: log it for that day.
+  await open(); await p.fill('#wdate', '2026-11-25'); await p.fill('#wkg', '71.5'); await p.click('#wsave');
+  assert.ok(await sawToast('-0.5 kg since last time'));
+  // Today's weight, then a correction to it: compared with 25 Nov, not with today's first entry.
+  await open(); await p.fill('#wkg', '71'); await p.click('#wsave');
+  await open(); assert.equal(await p.inputValue('#wkg'), '71', "today's weight is shown for correction");
+  await p.fill('#wkg', '70.8'); await p.click('#wsave');
+  assert.ok(await sawToast('-0.7 kg since last time'), 'the correction was compared with 25 Nov');
+  assert.deepEqual(await p.evaluate(() => window.__revive.S.get().weights), [{ date: '2026-11-18', kg: 72 }, { date: '2026-11-25', kg: 71.5 }, { date: '2026-12-02', kg: 70.8 }]);
+  // A future date is refused.
+  await open(); await p.fill('#wdate', '2026-12-09'); await p.click('#wsave');
+  assert.ok(await p.$('#wdate'), 'a future date keeps the sheet open');
+});
+
 await test('Doctor summary counts only days with something logged, and says so when a section is empty', async (p) => {
   await ready(p);
   // Opening the app on a day creates it empty; two such days plus one with breakfast ticked.

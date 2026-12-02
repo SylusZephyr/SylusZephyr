@@ -329,17 +329,29 @@ export function sxSheet(onDone) {
 }
 
 export function weighSheet(onDone) {
-  const st = S.get(); const last = [...st.weights].sort((a, b) => a.date.localeCompare(b.date)).at(-1);
+  const st = S.get(); const today = S.dayKey();
+  // The latest weight before a day: what a new entry is compared with (never the entry it replaces).
+  const before = (k) => st.weights.filter((w) => w.date < k).sort((a, b) => a.date.localeCompare(b.date)).at(-1);
+  const on = (k) => st.weights.find((w) => w.date === k);
+  const start = on(today) || before(today);
   UI.openSheet(`<h2>Weekly weigh-in</h2><p class="muted small">Same day each week, morning, after the toilet, before food.</p>
-    <div class="field"><label>Weight (kg)</label><input id="wkg" type="number" inputmode="decimal" step="0.1" value="${last ? last.kg : st.profile.startKg}"></div>
+    <div class="grid2"><div class="field"><label for="wkg">Weight (kg)</label><input id="wkg" type="number" inputmode="decimal" step="0.1" min="30" max="200" value="${start ? start.kg : st.profile.startKg}"></div>
+    <div class="field"><label for="wdate">Date</label><input id="wdate" type="date" value="${today}" max="${today}"></div></div>
     <button class="btn primary block mt16" id="wsave">Save</button>`, {
-    onMount: (sh, close) => sh.querySelector('#wsave').onclick = (ev) => {
-      const kg = parseFloat(sh.querySelector('#wkg').value); if (!kg || kg < 30 || kg > 200) { UI.toast('Enter a valid weight', ''); return; }
-      const k = S.dayKey(); st.weights = st.weights.filter((w) => w.date !== k); st.weights.push({ date: k, kg });
-      S.save(); G.award(`weigh_${S.weekKey()}`, 30, ev); G.checkBadges(); close();
-      const diff = last ? kg - last.kg : 0;
-      UI.toast(last ? `${diff >= 0 ? '+' : ''}${diff.toFixed(1)} kg since last time` : 'Weight saved', diff > 0 ? '' : '');
-      onDone && onDone();
+    onMount: (sh, close) => {
+      const dateIn = sh.querySelector('#wdate'); const kgIn = sh.querySelector('#wkg');
+      // Picking a day that already has a weight shows it, so saving corrects it.
+      dateIn.onchange = () => { const w = on(dateIn.value); if (w) kgIn.value = String(w.kg); };
+      sh.querySelector('#wsave').onclick = (ev) => {
+        const kg = parseFloat(kgIn.value); if (!kg || kg < 30 || kg > 200) { UI.toast('Enter a valid weight', ''); return; }
+        const k = dateIn.value; if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || k > today) { UI.toast('Choose a date up to today', ''); return; }
+        const prev = before(k);
+        st.weights = st.weights.filter((w) => w.date !== k); st.weights.push({ date: k, kg }); st.weights.sort((a, b) => a.date.localeCompare(b.date));
+        S.save(); G.award(`weigh_${S.weekKey(k)}`, 30, ev); G.checkBadges(); close();
+        const diff = prev ? kg - prev.kg : 0;
+        UI.toast(prev ? `${diff >= 0 ? '+' : ''}${diff.toFixed(1)} kg since last time` : 'Weight saved', '');
+        onDone && onDone();
+      };
     },
   });
 }
