@@ -1,5 +1,10 @@
 # Changelog
 
+## 7.23.0
+- Choosing 简体中文 or اردو on the first screen now sticks; the reload used to put English back.
+- Chinese and Urdu: ten lines had numbers paired with the wrong unit (bedtime "3 min earlier every 15 days" instead of 15 min every 3 days); fixed and now checked automatically.
+- Web: a new version always downloads fresh files, so an update can't keep showing the previous version.
+
 ## 7.22.0
 - Outside mainland China, prices in yuan, the food budget, Chinese ingredient names and the Hema/Meituan tips and delivery picks are no longer shown, since they were researched for China only.
 - Without a prayer city, the region (and emergency numbers) follows the device's time zone: Pakistan, Hong Kong or mainland China.
