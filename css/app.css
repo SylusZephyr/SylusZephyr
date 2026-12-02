@@ -447,7 +447,7 @@ a:hover { text-decoration-color: currentColor; }
 .seg::-webkit-scrollbar { display: none; }
 .seg button { flex: 1 0 auto; padding: 8px 12px; border-radius: var(--r-sm); font-weight: 600; font-size: var(--fs-sm); color: var(--muted); white-space: nowrap; }
 .seg button.on { background: var(--surface3); color: var(--text); }
-.score-big { font-size: 44px; font-weight: 900; line-height: 1; }
+.score-big { font-size: 44px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
 @keyframes flicker { 0%,100% { transform: scale(1) rotate(-2deg); } 50% { transform: scale(1.12) rotate(3deg); } }
 .notice {
   font-size: var(--fs-xs);
@@ -629,8 +629,6 @@ a.card:hover { transform: translateY(-2px); border-color: rgba(255,181,71,.35); 
    Principles: neutral surfaces, one accent used only for progress and the primary action,
    type and spacing carry hierarchy, no gradients or glow, motion only where it explains a change. */
 
-.num,
-.score-big { font-variant-numeric: tabular-nums; }
 
 /* ---- Surfaces: flat, hairline, no glow ---- */
 .card,
@@ -801,7 +799,7 @@ a.btn.primary { background: var(--text); color: #0b0c0e; box-shadow: none; }
 }
 .ess-list .check .box { width: 24px; height: 24px; }
 .ess-list .check .box svg { width: 14px; height: 14px; }
-.cookmode .stepbig .num { color: var(--muted); letter-spacing: 0; font-weight: 600; font-size: var(--fs-sm); }
+.cookmode .stepbig .step-n { color: var(--muted); letter-spacing: 0; font-weight: 600; font-size: var(--fs-sm); }
 .cookmode .progress i.on { background: var(--text); }
 
 /* ---- Search field ---- */
@@ -978,7 +976,6 @@ html[lang="ur"] :is(.notice, .rcard .name, .cookmode .stepbig .txt, .side-foot, 
 [dir="rtl"] [data-fdnext] svg { transform: scaleX(-1); }
 [dir="rtl"] .rings svg { transform: rotate(-90deg) scaleY(-1); }
 [dir="rtl"] .toggle.on::after { transform: translateX(-20px); }
-[dir="rtl"] .num,
 [dir="rtl"] .legend-v .v,
 [dir="rtl"] .when,
 [dir="rtl"] .prayer-row b,

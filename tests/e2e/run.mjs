@@ -571,6 +571,13 @@ await test('Sleep log: late at night "woke up" is the planned time, and an impos
   assert.equal(await p.evaluate(() => window.__revive.S.day().sleep.wake), '10:00');
 });
 
+await test('Urdu cook mode: "Step 4 of 5" reads right to left like the step it labels', async (p) => {
+  await ready(p, { locale: 'ur' });
+  await go(p, 'cook/r/egg_paratha'); await p.click('[data-cook]'); await p.waitForSelector('#cm-num');
+  const r = await p.evaluate(() => { const end = (el) => { const g = document.createRange(); g.selectNodeContents(el); return Math.round(g.getBoundingClientRect().right); }; const n = document.querySelector('#cm-num'); const t = document.querySelector('#cm-txt'); return { n: getComputedStyle(n).direction, nr: end(n), tr: end(t) }; });
+  assert.equal(r.n, 'rtl'); assert.ok(Math.abs(r.nr - r.tr) <= 2, `counter ends at ${r.nr}, step text at ${r.tr}`);
+});
+
 await test('Doctor summary counts only days with something logged, and says so when a section is empty', async (p) => {
   await ready(p);
   // Opening the app on a day creates it empty; two such days plus one with breakfast ticked.

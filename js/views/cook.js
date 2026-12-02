@@ -215,7 +215,7 @@ function cookMode(r, rerender) {
   UI.fullscreen(`<div class="cookmode">
     <div class="row between"><button class="icon-btn" data-x>${UI.ICON.close}</button><b class="ellipsis maxw60p">${r.emoji} ${UI.esc(r.name)}</b><div class="w40"></div></div>
     <div class="progress">${r.steps.map(() => '<i></i>').join('')}</div>
-    <div class="stepbig"><div class="num" id="cm-num"></div><div class="txt" id="cm-txt"></div><div id="cm-timer"></div></div>
+    <div class="stepbig"><div class="step-n" id="cm-num"></div><div class="txt" id="cm-txt"></div><div id="cm-timer"></div></div>
     <div class="grid2"><button class="btn" data-prev>Back</button><button class="btn primary" data-next>Next</button></div>
   </div>`, {
     onMount: (w, close) => {
