@@ -25,7 +25,7 @@ const F = [
 
   // Protein
   ['Egg, whole', '鸡蛋', 143, 12.6, 50, '1 egg', ''],
-  ['Omelette (2 eggs)', '煎蛋卷', 154, 10.6, 120, '1 omelette', ''],
+  ['Omelette (2 eggs)', '煎蛋卷（2 个鸡蛋）', 154, 10.6, 120, '1 omelette', ''],
   ['Chicken breast, cooked', '鸡胸肉', 165, 31, 120, '1 breast', ''],
   ['Chicken thigh, cooked', '鸡腿肉', 209, 26, 120, '1 portion', ''],
   ['Chicken curry (karahi)', '咖喱鸡', 150, 14, 250, '1 bowl', ''],
