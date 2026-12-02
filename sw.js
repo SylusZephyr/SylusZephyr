@@ -1,5 +1,5 @@
 // Offline-first service worker. Bump VERSION on every release.
-const VERSION = 'revive-f169dab00667';
+const VERSION = 'revive-372ae5b79dd1';
 const ASSETS = [
   './',
   'css/app.css',

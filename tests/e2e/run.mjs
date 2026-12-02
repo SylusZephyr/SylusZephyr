@@ -509,6 +509,30 @@ await test('Shopping list: remove one item with undo; bought actions only when s
   await p.click('[data-undo]'); await p.waitForTimeout(150); assert.equal(await ids(), 'eggs+,milk');
 });
 
+await test('Outside China: no yuan prices, budget, Chinese shop names or Meituan; China unchanged', async (p) => {
+  await ready(p);
+  const china = async () => {
+    await go(p, 'cook'); const cook = await p.textContent('#screen');
+    await go(p, 'cook/r/egg_paratha'); const recipe = await p.textContent('#screen');
+    await go(p, 'cook/shop'); const shop = await p.textContent('#screen');
+    await go(p, 'me/settings'); const budget = !!(await p.$('#p-b'));
+    return { cook, recipe, shop, budget };
+  };
+  await p.evaluate(() => { const S = window.__revive.S; const st = S.get(); st.prayer = { enabled: true, city: 'beijing' }; st.shopping = [{ id: 'eggs', done: false }]; S.saveNow(); });
+  let r = await china();
+  assert.match(r.cook, /¥/); assert.match(r.cook, /Meituan/); assert.match(r.recipe, /¥/); assert.match(r.shop, /¥/); assert.match(r.shop, /Hema/); assert.ok(r.budget);
+  // Lahore: prices in yuan and Chinese apps would mislead, so they are left out.
+  await p.evaluate(() => { const S = window.__revive.S; S.get().prayer = { enabled: true, city: 'lahore' }; S.saveNow(); });
+  r = await china();
+  for (const [where, text] of Object.entries({ cook: r.cook, recipe: r.recipe, shop: r.shop })) {
+    assert.doesNotMatch(text, /¥|Meituan|Hema|Taobao|鸡蛋/, `${where} still assumes China`);
+  }
+  assert.match(r.shop, /10 pcs/, 'the unit still shows'); assert.equal(r.budget, false);
+  // The profile still saves without the budget field.
+  await p.fill('#p-age', '31'); await p.click('[data-saveprofile]');
+  assert.equal(await p.evaluate(() => window.__revive.S.get().profile.age), 31);
+});
+
 await test('Doctor summary counts only days with something logged, and says so when a section is empty', async (p) => {
   await ready(p);
   // Opening the app on a day creates it empty; two such days plus one with breakfast ticked.

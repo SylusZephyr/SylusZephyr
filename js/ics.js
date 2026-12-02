@@ -31,7 +31,7 @@ function rawReminders() {
     { id: 'water1', on: true, time: S.fmtMin(wake + 180), title: '💧 Drink a glass of water', desc: 'Refill your bottle.' },
     { id: 'kegel1', on: true, time: S.fmtMin(wake + 120), title: '💪 Pelvic-floor session (3 min)', desc: 'Open Revive → Train.' },
     { id: 'coffee', on: true, time: S.fmtMin(S.minutesOf(p.caffeineCutoff) - 30), title: '☕ Last call for coffee', desc: 'Caffeine cutoff in 30 minutes.' },
-    { id: 'lunch', on: true, time: m.lunch, title: '🌯 Lunch time', ...meal('lunch', 'A wrap, a rice bowl or a Meituan halal order.') },
+    { id: 'lunch', on: true, time: m.lunch, title: '🌯 Lunch time', ...meal('lunch', 'A wrap, a rice bowl or a halal delivery order.') },
     { id: 'snack', on: true, time: m.snack, title: '🥤 Shake / snack', desc: 'Banana PB shake, protein milk + dates.' },
     { id: 'water2', on: true, time: S.fmtMin(wake + 420), title: '💧 Water check', desc: 'Aim for 2 L today.' },
     { id: 'kegel2', on: true, time: S.fmtMin(wake + 480), title: '💪 Pelvic-floor session (3 min)', desc: 'Open Revive → Train.' },

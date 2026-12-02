@@ -10,6 +10,7 @@ import { PHOTOS } from '../data/photos.js';
 import { morph } from '../morph.js';
 import { tr } from '../i18n.js';
 import * as Native from '../native.js';
+import * as Region from '../region.js';
 
 const filt = { feel: null, mins: null, budget: null, slot: null, q: '', cat: 'all' };
 
@@ -63,7 +64,7 @@ export function art(r, { eager = false } = {}) {
 function recipeCard(r) {
   const fav = S.get().favorites.includes(r.id); const a = art(r);
   return `<a class="rcard plain" data-key="r-${r.id}" href="#cook/r/${r.id}"><div class="hero ${a.cls}" style="${a.style}">${a.emoji}${fav ? `<span class="fav c-coral">${UI.ICON.heartFill}</span>` : ''}${methodPill(r.method)}</div>
-    <div class="body"><div class="name">${UI.esc(r.name)}</div><div class="meta">${r.mins} min · ${r.kcal} kcal · ¥${r.cost}</div></div></a>`;
+    <div class="body"><div class="name">${UI.esc(r.name)}</div><div class="meta">${r.mins} min · ${r.kcal} kcal${Region.inChina() ? ` · ¥${r.cost}` : ''}</div></div></a>`;
 }
 
 export function render(parts) {
@@ -79,7 +80,8 @@ export function render(parts) {
 function main() {
   const st = S.get();
   const slot = filt.slot || P.currentSlot();
-  const sug = suggest({ slot, feel: filt.feel, mins: filt.mins, budget: filt.budget }).slice(0, 8);
+  const china = Region.inChina(); const budget = china ? filt.budget : null;
+  const sug = suggest({ slot, feel: filt.feel, mins: filt.mins, budget }).slice(0, 8);
   let list = RECIPES;
   if (filt.cat === 'fav') list = list.filter((r) => st.favorites.includes(r.id));
   else if (filt.cat === 'ready') { const pantry = new Set(st.pantry); list = list.filter((r) => r.ing.filter((i) => !i.opt).every((i) => pantry.has(i.id))); }
@@ -90,7 +92,7 @@ function main() {
   else if (filt.cat === 'quick') list = list.filter((r) => r.mins <= 10);
   if (filt.q) { const q = filt.q.toLowerCase(); list = list.filter((r) => r.name.toLowerCase().includes(q) || r.ing.some((i) => ING[i.id]?.name.toLowerCase().includes(q)) || r.tags.join(' ').includes(q)); }
   const shopN = (st.shopping || []).filter((x) => !x.done).length;
-  const active = [filt.slot && P.SLOT_LABEL[filt.slot], filt.feel && FEELS.find((f) => f.id === filt.feel)?.l, filt.mins && `≤ ${filt.mins} min`, filt.budget && filt.budget < 99 && `≤ ¥${filt.budget}`].filter(Boolean);
+  const active = [filt.slot && P.SLOT_LABEL[filt.slot], filt.feel && FEELS.find((f) => f.id === filt.feel)?.l, filt.mins && `≤ ${filt.mins} min`, budget && budget < 99 && `≤ ¥${budget}`].filter(Boolean);
   const CATS = [['all', 'All'], ['ready', 'Ready to make'], ['fav', 'Favourites'], ['quick', 'Under 10 min'], ['protein', 'High protein'], ['breakfast', 'Breakfast'], ['lunch', 'Lunch'], ['dinner', 'Dinner'], ['snack', 'Snacks'], ['nocook', 'No-cook'], ['ramadan', 'Suhoor & iftar']];
   return `
   <div class="topbar"><div><div class="sub">${RECIPES.length} halal recipes · air fryer & no-cook</div><h1>Cook</h1></div>
@@ -103,13 +105,13 @@ function main() {
   <div class="carousel" role="list">${sug.map(({ r, have, total, missing }) => { const a = art(r); return `<a class="ccard" role="listitem" href="#cook/r/${r.id}">
       <div class="ph-wrap ${a.cls}" style="${a.style}">${a.emoji}<span class="ready ${have === total ? 'yes' : ''}">${have === total ? 'Ready' : `Need ${missing.length}`}</span></div>
       <div class="cc-body"><div class="cc-name">${UI.esc(r.name)}</div><div class="cc-meta">${r.mins} min · ${r.kcal} kcal · ${r.protein} g protein</div></div></a>`; }).join('')}</div>
-  ${filt.feel === 'tired' ? '<a class="btn block mt8" href="#cook/delivery">Too tired? Order halal delivery</a>' : ''}
+  ${filt.feel === 'tired' && china ? '<a class="btn block mt8" href="#cook/delivery">Too tired? Order halal delivery</a>' : ''}
   ${planTeaser()}`}
 
   <div class="chips scroll mb12 ${filt.q ? 'mt16' : ''}">${CATS.map(([id, l]) => `<button class="chip ${filt.cat === id ? 'on' : ''}" data-cat="${id}">${l}</button>`).join('')}</div>
   <div class="recipe-grid" id="rgrid">${list.length ? list.map(recipeCard).join('') : `<div class="span-all">${UI.emptyState({ icon: 'search', title: 'No recipes match', body: 'Try another category or fewer filters.' })}</div>`}</div>
 
-  <a class="list-row mt16" href="#cook/delivery"><span class="ico">${UI.ICON.bag}</span><span class="grow"><b>Halal delivery picks</b><span class="small muted">Meituan and Ele.me orders that still hit your protein</span></span><span class="chev">${UI.ICON.chev}</span></a>`;
+  ${china ? `<a class="list-row mt16" href="#cook/delivery"><span class="ico">${UI.ICON.bag}</span><span class="grow"><b>Halal delivery picks</b><span class="small muted">Meituan and Ele.me orders that still hit your protein</span></span><span class="chev">${UI.ICON.chev}</span></a>` : ''}`;
 }
 
 function filterSheet(rerender) {
@@ -117,7 +119,7 @@ function filterSheet(rerender) {
     <div class="field"><label>Meal</label><div class="seg">${Object.keys(P.SLOT_LABEL).map((s) => `<button data-slot="${s}" class="${(filt.slot || P.currentSlot()) === s ? 'on' : ''}">${P.SLOT_LABEL[s].split(' ')[0]}</button>`).join('')}</div></div>
     <div class="field"><label>How you feel</label><div class="chips">${FEELS.map((f) => `<button class="chip ${filt.feel === f.id ? 'on' : ''}" data-feel="${f.id}">${f.l}</button>`).join('')}</div></div>
     <div class="field"><label>Time</label><div class="chips">${TIMES.map((t) => `<button class="chip ${filt.mins === t.v ? 'on' : ''}" data-mins="${t.v}">${t.l}</button>`).join('')}</div></div>
-    <div class="field"><label>Budget</label><div class="chips">${BUDGETS.map((t) => `<button class="chip ${filt.budget === t.v ? 'on' : ''}" data-budget="${t.v}">${t.l}</button>`).join('')}</div></div>
+    ${Region.inChina() ? `<div class="field"><label>Budget</label><div class="chips">${BUDGETS.map((t) => `<button class="chip ${filt.budget === t.v ? 'on' : ''}" data-budget="${t.v}">${t.l}</button>`).join('')}</div></div>` : ''}
     <div class="grid2 mt16"><button class="btn" data-reset-f>Reset</button><button class="btn primary" data-apply>Show ideas</button></div>`;
   UI.openSheet(draw(), {
     onMount: (sh, close) => {
@@ -139,7 +141,7 @@ function filterSheet(rerender) {
 function detail(r) {
   const st = S.get(); const pantry = new Set(st.pantry); const fav = st.favorites.includes(r.id);
   const missing = r.ing.filter((i) => !i.opt && !pantry.has(i.id));
-  const cookedN = st.cooked[r.id] || 0;
+  const cookedN = st.cooked[r.id] || 0; const china = Region.inChina();
   return `
   <div class="hero-lg ${art(r).cls}" style="${art(r).style}"><a class="icon-btn back" href="#cook">${UI.ICON.back}</a><button class="icon-btn fav" data-fav aria-pressed="${fav}" aria-label="Favourite" style="${fav ? 'color:var(--coral)' : ''}">${fav ? UI.ICON.heartFill : UI.ICON.heart}</button>${art(r, { eager: true }).emoji}</div>
   ${PHOTOS[r.id] ? `<div class="photo-credit">Photo: ${UI.esc(PHOTOS[r.id].credit)}</div>` : ''}
@@ -148,14 +150,14 @@ function detail(r) {
   <p class="muted mt8">${UI.esc(r.desc)}</p>
   <div class="stats mt16">
     <div class="stat"><b>${r.mins}<small> min</small></b><span>Time</span></div><div class="stat"><b>${r.kcal}</b><span>kcal</span></div>
-    <div class="stat"><b>${r.protein}<small> g</small></b><span>Protein</span></div><div class="stat"><b>¥${r.cost}</b><span>Approx.</span></div>
+    <div class="stat"><b>${r.protein}<small> g</small></b><span>Protein</span></div>${china ? `<div class="stat"><b>¥${r.cost}</b><span>Approx.</span></div>` : ''}
   </div>
   <div class="grid2 mt16"><button class="btn primary" data-cook>Start cooking</button><button class="btn" data-ate>I ate this</button></div>
 
   <div class="section-title">Ingredients ${missing.length ? `<button class="link" data-addmissing>+ Add ${missing.length} to list</button>` : '<span class="pill green">All in pantry</span>'}</div>
   <div class="card">${r.ing.map((i) => { const g = ING[i.id]; const have = pantry.has(i.id); return `<button class="ing ${have ? 'have' : ''} w100 ts" data-toggle="${i.id}">
-    <span class="have-dot" aria-hidden="true">${have ? UI.ICON.check : ''}</span><div class="grow"><div class="name">${UI.esc(g.name)} ${i.opt ? '<span class="muted small">(optional)</span>' : ''}</div><div class="zh">${UI.esc(g.zh)}</div></div><div class="muted small">${UI.esc(i.q)}</div></button>`; }).join('')}
-    <p class="tiny muted mt8">Tap an ingredient to mark it as in/out of your pantry. Chinese names help when shopping on Hema/Taobao.</p></div>
+    <span class="have-dot" aria-hidden="true">${have ? UI.ICON.check : ''}</span><div class="grow"><div class="name">${UI.esc(g.name)} ${i.opt ? '<span class="muted small">(optional)</span>' : ''}</div>${china ? `<div class="zh">${UI.esc(g.zh)}</div>` : ''}</div><div class="muted small">${UI.esc(i.q)}</div></button>`; }).join('')}
+    <p class="tiny muted mt8">${china ? 'Tap an ingredient to mark it as in/out of your pantry. Chinese names help when shopping on Hema/Taobao.' : 'Tap an ingredient to mark it as in/out of your pantry.'}</p></div>
 
   <div class="section-title">Steps</div>
   <div class="card">${r.steps.map((s, i) => `<div class="step"><div class="n">${i + 1}</div><div class="grow">${UI.esc(s.t)}${s.timer ? ` <span class="timer-pill">${UI.ICON.clock}${fmtT(s.timer)}</span>` : ''}</div></div>`).join('')}</div>
@@ -193,16 +195,16 @@ function shopView() {
   const st = S.get(); st.shopping = st.shopping || [];
   const items = st.shopping.map((x) => ({ ...x, g: ING[x.id] })).filter((x) => x.g);
   const left = items.filter((x) => !x.done); const total = left.reduce((a, x) => a + x.g.price, 0);
-  const weekly = st.profile.weeklyBudget; const bought = items.length - left.length;
-  return `<div class="topbar"><a class="icon-btn" href="#cook" aria-label="Back">${UI.ICON.back}</a><div class="grow"><h1 class="h-sub">Shopping list</h1><div class="sub">${total ? `About ¥${total} to buy · ` : ''}Budget ¥${weekly} a week</div></div></div>
-  ${items.length ? `<div class="card tight"><div class="row between small"><span class="muted">${bought} of ${items.length} bought</span><b>~¥${total}</b></div><div class="lvlbar mt8"><i style="width:${Math.round(bought / items.length * 100)}%;background:var(--green)"></i></div></div>` : ''}
-  ${total > weekly ? '<div class="notice mb12">This list is over your weekly budget. Spices and protein powder last for weeks, so it evens out.</div>' : ''}
-  ${items.length ? `<div class="card ess-list">${items.map((x) => `<div class="shop-row"><button class="check ${x.done ? 'done' : ''} ts" data-shop="${x.id}"><span class="box">${UI.ICON.check}</span><span class="label">${UI.esc(x.g.name)}<span class="zh muted small db">${UI.esc(x.g.zh)} · <span dir="auto">${x.g.unit}</span></span></span><span class="muted small">¥${x.g.price}</span></button><button class="icon-btn sz32" data-unshop="${x.id}" aria-label="Remove">${UI.ICON.close}</button></div>`).join('')}</div>`
+  const weekly = st.profile.weeklyBudget; const bought = items.length - left.length; const china = Region.inChina();
+  return `<div class="topbar"><a class="icon-btn" href="#cook" aria-label="Back">${UI.ICON.back}</a><div class="grow"><h1 class="h-sub">Shopping list</h1>${china ? `<div class="sub">${total ? `About ¥${total} to buy · ` : ''}Budget ¥${weekly} a week</div>` : ''}</div></div>
+  ${items.length ? `<div class="card tight"><div class="row between small"><span class="muted">${bought} of ${items.length} bought</span>${china ? `<b>~¥${total}</b>` : ''}</div><div class="lvlbar mt8"><i style="width:${Math.round(bought / items.length * 100)}%;background:var(--green)"></i></div></div>` : ''}
+  ${china && total > weekly ? '<div class="notice mb12">This list is over your weekly budget. Spices and protein powder last for weeks, so it evens out.</div>' : ''}
+  ${items.length ? `<div class="card ess-list">${items.map((x) => `<div class="shop-row"><button class="check ${x.done ? 'done' : ''} ts" data-shop="${x.id}"><span class="box">${UI.ICON.check}</span><span class="label">${UI.esc(x.g.name)}<span class="zh muted small db">${china ? `${UI.esc(x.g.zh)} · ` : ''}<span dir="auto">${x.g.unit}</span></span></span>${china ? `<span class="muted small">¥${x.g.price}</span>` : ''}</button><button class="icon-btn sz32" data-unshop="${x.id}" aria-label="Remove">${UI.ICON.close}</button></div>`).join('')}</div>`
     : `<div class="card empty-state"><span class="es-ico">${UI.ICON.cart}</span><b>Your list is empty</b><p class="small muted">Open a recipe and tap “Add to list”, or plan your week to get one list for everything.</p><a class="btn sm mt12" href="#cook/plan">Plan your week</a></div>`}
   <div class="section-title">Always-stocked essentials</div>
   <div class="chips">${['eggs', 'cooked_chicken', 'shouzhuabing', 'tortilla', 'yogurt', 'milk', 'banana', 'instant_rice', 'frozen_veg', 'chicken_thigh'].map((id) => `<button class="chip" data-addshop="${id}">${UI.ICON.plus.replace('<svg', '<svg width="14" height="14"')}${UI.esc(ING[id].name)}</button>`).join('')}</div>
   ${bought ? '<div class="grid2 mt16"><button class="btn" data-shopclear>Clear bought</button><button class="btn primary" data-shopstock>Move bought to pantry</button></div>' : ''}
-  <div class="notice mt16">Hema 盒马 and Meituan Grocery 美团买菜 deliver in about 30 minutes. Search the Chinese names above.</div>`;
+  ${china ? '<div class="notice mt16">Hema 盒马 and Meituan Grocery 美团买菜 deliver in about 30 minutes. Search the Chinese names above.</div>' : ''}`;
 }
 
 // ---------- Cook mode ----------
@@ -395,7 +397,7 @@ function planView() {
   const toAdd = has ? notOnList().length : 0;
   if (has) st.weekPlan.days.forEach((d) => PLAN_SLOTS.forEach((sl) => { const r = RECIPE[d[sl]]; if (r) { cost += r.cost; kcal += r.kcal; } }));
   return `<div class="topbar"><a class="icon-btn" href="#cook">${UI.ICON.back}</a><div class="grow"><h1 class="h-sub">Meal plan</h1><div class="sub"><span>Week of</span> ${S.prettyDate(wk, { day: 'numeric', month: 'short' })}</div></div></div>
-  ${has ? `<div class="card"><div class="stats"><div class="stat"><b>¥${cost}</b><span>Whole week</span></div><div class="stat"><b>${Math.round(kcal / 7)}</b><span>kcal a day</span></div><div class="stat"><b>${toBuy}</b><span>To buy</span></div></div></div>
+  ${has ? `<div class="card"><div class="stats">${Region.inChina() ? `<div class="stat"><b>¥${cost}</b><span>Whole week</span></div>` : ''}<div class="stat"><b>${Math.round(kcal / 7)}</b><span>kcal a day</span></div><div class="stat"><b>${toBuy}</b><span>To buy</span></div></div></div>
     ${st.weekPlan.days.map((d, i) => { const k = S.addDays(wk, i); return `<div class="card tight" style="${i === todayIdx ? 'border-color:var(--line2)' : ''}">
       <div class="row between mb8"><b>${S.prettyDate(k, { weekday: 'long' })}${i === todayIdx ? ' · today' : ''}</b><span class="muted small">${PLAN_SLOTS.reduce((s, sl) => s + (RECIPE[d[sl]]?.kcal || 0), 0)} kcal</span></div>
       ${PLAN_SLOTS.map((sl) => { const r = RECIPE[d[sl]]; if (!r) return ''; return `<div class="row py4"><span class="slot-tag">${P.SLOT_LABEL[sl].split(' ')[0]}</span><a href="#cook/r/${r.id}" class="grow ellipsis plain">${r.emoji} ${UI.esc(r.name)}</a><button class="icon-btn sz32" data-swap="${i}:${sl}" aria-label="Swap meal">${UI.ICON.refresh}</button></div>`; }).join('')}
