@@ -6,7 +6,7 @@ import { RECIPE, DELIVERY } from '../data/recipes.js';
 import { CHECKINS, scoreCheckin } from '../data/content.js';
 import * as Region from '../region.js';
 import * as Native from '../native.js';
-import { currentSlot, SLOT_LABEL, SLOT_EMOJI, sleepTargets } from '../plan.js';
+import { currentSlot, SLOT_LABEL, SLOT_EMOJI, sleepTargets, sleepDurationMin } from '../plan.js';
 import { searchLocal, searchOnline, forPortion, lookupBarcode } from '../nutrition.js';
 import { scanBarcode } from '../scanner.js';
 import { tr } from '../i18n.js';
@@ -190,11 +190,16 @@ export function mealSheet(onDone, preset = {}) {
 
 export function sleepSheet(onDone) {
   const d = S.day(); const st = S.get();
+  // "Woke up" starts at the time now only when it's plausibly the morning after (the window in which
+  // Today offers "Log last night"); late at night that would record a 20-hour sleep.
+  const dm = (min) => ((min - S.DAY_ROLLOVER_HOUR * 60) + 1440) % 1440;
+  const anchor = S.minutesOf(st.profile.wakeAnchor); const now = S.minutesOf(S.hm());
+  const wakeGuess = dm(now) >= dm(anchor) - 120 && dm(now) < dm(anchor) + 300 ? S.hm() : st.profile.wakeAnchor;
   // Bed time for "today" is stored on the day you woke up (last night's bedtime).
   UI.openSheet(`<h2>Log sleep</h2><p class="muted small">Last night’s bedtime and this morning’s wake-up.</p>
     <div class="grid2 mt12">
       <div class="field"><label>Fell asleep</label><input type="time" id="sl-bed" value="${d.sleep.bed || st.profile.currentBedtime}"></div>
-      <div class="field"><label>Woke up</label><input type="time" id="sl-wake" value="${d.sleep.wake || S.hm()}"></div>
+      <div class="field"><label>Woke up</label><input type="time" id="sl-wake" value="${d.sleep.wake || wakeGuess}"></div>
     </div>
     <div class="field"><label>Sleep quality</label>${UI.scaleButtons('q', 5, d.sleep.q ?? null, ['', '', '', '', ''], true)}</div>
     <label class="row mt12 gap10"><input type="checkbox" id="sl-me" ${d.sleep.morningErection ? 'checked' : ''} class="sz22"><span>Morning erection noticed <span class="muted small">(private)</span></span></label>
@@ -203,7 +208,11 @@ export function sleepSheet(onDone) {
       let q = d.sleep.q ?? null;
       sh.querySelectorAll('[data-scale="q"] button').forEach((b) => b.onclick = () => { q = +b.dataset.v; sh.querySelectorAll('[data-scale="q"] button').forEach((x) => x.classList.toggle('on', x === b)); });
       sh.querySelector('#sl-save').onclick = (ev) => {
-        const onAnchor = saveSleep({ bed: sh.querySelector('#sl-bed').value, wake: sh.querySelector('#sl-wake').value, q, morningErection: sh.querySelector('#sl-me').checked }, ev);
+        const bed = sh.querySelector('#sl-bed').value; const wake = sh.querySelector('#sl-wake').value;
+        const mins = sleepDurationMin(bed, wake);
+        if (mins == null) { UI.toast('Enter both times', ''); return; }
+        if (mins < 60 || mins > 16 * 60) { UI.toast(`That would be ${Math.floor(mins / 60)} h ${mins % 60} min of sleep. Check the times.`, ''); return; }
+        const onAnchor = saveSleep({ bed, wake, q, morningErection: sh.querySelector('#sl-me').checked }, ev);
         close(); onDone && onDone();
         UI.toast(onAnchor ? 'On-anchor wake-up! Sleep plan ' : 'Sleep logged', '');
       };

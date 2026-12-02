@@ -558,6 +558,19 @@ await test('Track: a new user\'s 6-month calendar marks the days before they sta
   assert.equal(r.head, 'Last 6 months');
 });
 
+await test('Sleep log: late at night "woke up" is the planned time, and an impossible night is refused', async (p) => {
+  await p.clock.install({ time: new Date('2026-12-03T00:21:00') });
+  await ready(p);
+  await p.evaluate(() => { const S = window.__revive.S; const st = S.get(); st.profile.wakeAnchor = '10:00'; S.day().sleep = { bed: null, wake: null }; S.saveNow(); });
+  await go(p, 'today'); await p.evaluate(() => { const b = document.querySelector('[data-sleep]'); b.click(); }); await p.waitForSelector('#sl-wake');
+  assert.equal(await p.inputValue('#sl-wake'), '10:00', 'at 00:21 the wake-up time should not be "now"');
+  await p.fill('#sl-bed', '03:30'); await p.fill('#sl-wake', '00:21'); await p.click('#sl-save');
+  assert.ok(await p.$('#sl-save'), 'a 20-hour night is not saved');
+  assert.equal(await p.evaluate(() => window.__revive.S.day().sleep.wake), null);
+  await p.fill('#sl-wake', '10:00'); await p.click('#sl-save'); await p.waitForTimeout(150);
+  assert.equal(await p.evaluate(() => window.__revive.S.day().sleep.wake), '10:00');
+});
+
 await test('Doctor summary counts only days with something logged, and says so when a section is empty', async (p) => {
   await ready(p);
   // Opening the app on a day creates it empty; two such days plus one with breakfast ticked.
