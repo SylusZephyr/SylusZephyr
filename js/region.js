@@ -22,6 +22,15 @@ export function regionCode() {
   if (['lahore', 'karachi', 'islamabad'].includes(p.city)) return 'PK';
   if (p.city === 'custom' && Number.isFinite(+p.tz)) return +p.tz === 5 ? 'PK' : 'CN';
   if (p.city) return 'CN';
+  // No prayer city: the device's time zone says where the person is better than the language does.
+  const tz = deviceZone();
+  if (tz === 'Asia/Karachi') return 'PK';
+  if (tz === 'Asia/Hong_Kong') return 'HK';
+  if (tz === 'Asia/Shanghai' || tz === 'Asia/Urumqi') return 'CN';
   return st?.settings?.locale === 'ur' ? 'PK' : 'CN';
 }
+function deviceZone() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; } }
 export const region = () => REGIONS[regionCode()];
+// Prices (in yuan), Chinese shop names and the delivery apps were researched for mainland China.
+// Anywhere else they would mislead, so those parts are left out rather than guessed or converted.
+export const inChina = () => regionCode() === 'CN';

@@ -338,7 +338,7 @@ function settings() {
   <div class="card">
     <div class="grid2"><div class="field m0"><label>Name</label><input id="p-name" value="${UI.esc(st.profile.name)}"></div><div class="field m0"><label>Age</label><input id="p-age" type="number" value="${st.profile.age}"></div></div>
     <div class="grid2"><div class="field"><label>Height (cm)</label><input id="p-h" type="number" value="${st.profile.heightCm}"></div><div class="field"><label>Water goal (ml)</label><input id="p-w" type="number" step="250" value="${st.profile.waterGoalMl}"></div></div>
-    <div class="grid2"><div class="field"><label>Weekly food budget (¥)</label><input id="p-b" type="number" value="${st.profile.weeklyBudget}"></div><div class="field"><label>Start weight (kg)</label><input id="p-s" type="number" step="0.1" value="${st.profile.startKg}"></div></div>
+    <div class="grid2">${Region.inChina() ? `<div class="field"><label>Weekly food budget (¥)</label><input id="p-b" type="number" value="${st.profile.weeklyBudget}"></div>` : ''}<div class="field"><label>Start weight (kg)</label><input id="p-s" type="number" step="0.1" value="${st.profile.startKg}"></div></div>
     <button class="btn block mt12" data-saveprofile>Save profile</button>
   </div>
   <div class="section-title">Privacy</div>
@@ -535,7 +535,8 @@ export function bind(root, parts, { rerender }) {
         ['#p-b', 'weeklyBudget', 'Weekly food budget (¥)', 0, 10000], ['#p-s', 'startKg', 'Start weight (kg)', 30, 200]];
       const vals = {};
       for (const [sel, key, label, lo, hi] of fields) {
-        const el = /** @type {HTMLInputElement} */ (root.querySelector(sel)); const v = el.value.trim() === '' ? NaN : +el.value;
+        const el = /** @type {HTMLInputElement} */ (root.querySelector(sel)); if (!el) continue; // the budget field shows only where prices do
+        const v = el.value.trim() === '' ? NaN : +el.value;
         if (!Number.isFinite(v) || v < lo || v > hi) { UI.toast(`${tr(label)}: ${tr(`Allowed: ${lo}–${hi}`)}`, ''); el.focus(); return; }
         vals[key] = v;
       }

@@ -109,8 +109,8 @@ export function mealSheet(onDone, preset = {}) {
     <div class="carousel mini">${picks.map((r) => `<button class="ccard" data-rec="${r.id}"><div class="ph-wrap ${art(r).cls}" style="${art(r).style}">${art(r).emoji}</div><div class="cc-body"><div class="cc-name">${UI.esc(r.name)}</div><div class="cc-meta">${r.kcal} kcal · ${r.protein} g</div></div></button>`).join('')}</div>
     <div class="kicker mt16">Quick estimate</div>
     <div class="grid2">${QUICK.map((q, i) => `<button class="btn quick-est" data-quick="${i}"><span>${q.name}</span><span class="muted small">${q.kcal} kcal</span></button>`).join('')}</div>
-    <div class="kicker mt16">Delivery (Meituan 清真)</div>
-    <div class="chips">${DELIVERY.map((d) => `<button class="chip" data-del="${d.id}">${UI.esc(d.name)}</button>`).join('')}</div>
+    ${Region.inChina() ? `<div class="kicker mt16">Delivery (Meituan 清真)</div>
+    <div class="chips">${DELIVERY.map((d) => `<button class="chip" data-del="${d.id}">${UI.esc(d.name)}</button>`).join('')}</div>` : ''}
     <div class="kicker mt16">Something else</div>
     <div class="field mt0"><input id="cust-name" placeholder="e.g. Lamb samsa ×2"></div>
     <div class="grid2 mt8"><input id="cust-kcal" type="number" inputmode="numeric" min="1" max="5000" placeholder="kcal"><input id="cust-p" type="number" inputmode="numeric" placeholder="protein g (optional)"></div>
