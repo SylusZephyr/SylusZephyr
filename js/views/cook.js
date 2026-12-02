@@ -8,9 +8,11 @@ import { INGREDIENTS, ING, ING_CATS } from '../data/ingredients.js';
 import * as Pr from '../prayer.js';
 import { PHOTOS } from '../data/photos.js';
 import { morph } from '../morph.js';
-import { tr } from '../i18n.js';
+import { tr, locale } from '../i18n.js';
 import * as Native from '../native.js';
 import * as Region from '../region.js';
+// The Chinese name under an item helps shopping in China, but repeats the name when the app is already in Chinese.
+const zhLine = () => Region.inChina() && locale !== 'zh';
 
 const filt = { feel: null, mins: null, budget: null, slot: null, q: '', cat: 'all' };
 
@@ -156,7 +158,7 @@ function detail(r) {
 
   <div class="section-title">Ingredients ${missing.length ? `<button class="link" data-addmissing>+ Add ${missing.length} to list</button>` : '<span class="pill green">All in pantry</span>'}</div>
   <div class="card">${r.ing.map((i) => { const g = ING[i.id]; const have = pantry.has(i.id); return `<button class="ing ${have ? 'have' : ''} w100 ts" data-toggle="${i.id}">
-    <span class="have-dot" aria-hidden="true">${have ? UI.ICON.check : ''}</span><div class="grow"><div class="name">${UI.esc(g.name)} ${i.opt ? '<span class="muted small">(optional)</span>' : ''}</div>${china ? `<div class="zh">${UI.esc(g.zh)}</div>` : ''}</div><div class="muted small">${UI.esc(i.q)}</div></button>`; }).join('')}
+    <span class="have-dot" aria-hidden="true">${have ? UI.ICON.check : ''}</span><div class="grow"><div class="name">${UI.esc(g.name)} ${i.opt ? '<span class="muted small">(optional)</span>' : ''}</div>${zhLine() ? `<div class="zh">${UI.esc(g.zh)}</div>` : ''}</div><div class="muted small">${UI.esc(i.q)}</div></button>`; }).join('')}
     <p class="tiny muted mt8">${china ? 'Tap an ingredient to mark it as in/out of your pantry. Chinese names help when shopping on Hema/Taobao.' : 'Tap an ingredient to mark it as in/out of your pantry.'}</p></div>
 
   <div class="section-title">Steps</div>
@@ -186,7 +188,7 @@ function deliveryView() {
   return `<div class="topbar"><a class="icon-btn" href="#cook" aria-label="Back">${UI.ICON.back}</a><div class="grow"><h1 class="h-sub">Halal delivery</h1><div class="sub">Meituan 美团 · Ele.me 饿了么</div></div></div>
   <div class="notice mb12">Search <b>清真</b> in the app and sort by rating. Ask for <b>少盐</b> (less salt) and <b>加蛋 / 加肉</b> (extra egg / meat) for protein. Ordering still counts — eating something is the win.</div>
   ${DELIVERY.map((d) => `<div class="card tight deliv"><div class="row items-start gap14"><div class="dthumb ${PHOTOS[d.id] ? 'has-photo' : 'mono-tile'}" style="--tint:${d.bg?.[0] || '#555'}">${PHOTOS[d.id] ? `<img class="ph" src="${PHOTOS[d.id].src}" alt="" loading="lazy" decoding="async">` : `<span class="mono" aria-hidden="true">${UI.ICON.bag}</span>`}</div>
-    <div class="grow"><b>${UI.esc(d.name)}</b><div class="small muted">${UI.esc(d.zh)}</div><div class="small mt8">~¥${d.cost} · ${d.kcal} kcal · ${d.protein} g protein</div></div></div>
+    <div class="grow"><b>${UI.esc(d.name)}</b>${zhLine() ? `<div class="small muted">${UI.esc(d.zh)}</div>` : ''}<div class="small mt8">~¥${d.cost} · ${d.kcal} kcal · ${d.protein} g protein</div></div></div>
     <p class="small muted mt8">${UI.esc(d.tip)}</p>
     <div class="row mt12 gap8"><button class="btn sm grow" data-copy="${UI.esc(d.zh)}">Copy search</button><button class="btn sm grow" data-ate-del="${d.id}">${UI.ICON.check}<span>I ate this</span></button></div></div>`).join('')}`;
 }
@@ -199,7 +201,7 @@ function shopView() {
   return `<div class="topbar"><a class="icon-btn" href="#cook" aria-label="Back">${UI.ICON.back}</a><div class="grow"><h1 class="h-sub">Shopping list</h1>${china ? `<div class="sub">${total ? `About ¥${total} to buy · ` : ''}Budget ¥${weekly} a week</div>` : ''}</div></div>
   ${items.length ? `<div class="card tight"><div class="row between small"><span class="muted">${bought} of ${items.length} bought</span>${china ? `<b>~¥${total}</b>` : ''}</div><div class="lvlbar mt8"><i style="width:${Math.round(bought / items.length * 100)}%;background:var(--green)"></i></div></div>` : ''}
   ${china && total > weekly ? '<div class="notice mb12">This list is over your weekly budget. Spices and protein powder last for weeks, so it evens out.</div>' : ''}
-  ${items.length ? `<div class="card ess-list">${items.map((x) => `<div class="shop-row"><button class="check ${x.done ? 'done' : ''} ts" data-shop="${x.id}"><span class="box">${UI.ICON.check}</span><span class="label">${UI.esc(x.g.name)}<span class="zh muted small db">${china ? `${UI.esc(x.g.zh)} · ` : ''}<span dir="auto">${x.g.unit}</span></span></span>${china ? `<span class="muted small">¥${x.g.price}</span>` : ''}</button><button class="icon-btn sz32" data-unshop="${x.id}" aria-label="Remove">${UI.ICON.close}</button></div>`).join('')}</div>`
+  ${items.length ? `<div class="card ess-list">${items.map((x) => `<div class="shop-row"><button class="check ${x.done ? 'done' : ''} ts" data-shop="${x.id}"><span class="box">${UI.ICON.check}</span><span class="label">${UI.esc(x.g.name)}<span class="zh muted small db">${zhLine() ? `${UI.esc(x.g.zh)} · ` : ''}<span dir="auto">${x.g.unit}</span></span></span>${china ? `<span class="muted small">¥${x.g.price}</span>` : ''}</button><button class="icon-btn sz32" data-unshop="${x.id}" aria-label="Remove">${UI.ICON.close}</button></div>`).join('')}</div>`
     : `<div class="card empty-state"><span class="es-ico">${UI.ICON.cart}</span><b>Your list is empty</b><p class="small muted">Open a recipe and tap “Add to list”, or plan your week to get one list for everything.</p><a class="btn sm mt12" href="#cook/plan">Plan your week</a></div>`}
   <div class="section-title">Always-stocked essentials</div>
   <div class="chips">${['eggs', 'cooked_chicken', 'shouzhuabing', 'tortilla', 'yogurt', 'milk', 'banana', 'instant_rice', 'frozen_veg', 'chicken_thigh'].map((id) => `<button class="chip" data-addshop="${id}">${UI.ICON.plus.replace('<svg', '<svg width="14" height="14"')}${UI.esc(ING[id].name)}</button>`).join('')}</div>

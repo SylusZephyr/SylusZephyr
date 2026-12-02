@@ -302,6 +302,7 @@ export default {
 "Air-fryer chicken curry with paratha, or anything with protein.": "空气炸锅咖喱鸡配抛饼，或任何含蛋白质的饭菜。",
 "All": "全部",
 "All # essentials in a day": "一天完成全部 # 项",
+"All in pantry": "食材齐全",
 "All recipes": "全部食谱",
 "All seven done today": "今天七项全部完成",
 "Allow notifications in iPhone Settings → Revive": "请在 iPhone 设置 → Revive 中允许通知",
