@@ -619,7 +619,7 @@ a.card:hover { transform: translateY(-2px); border-color: rgba(255,181,71,.35); 
 .yheat i.l1 { background: rgba(52,211,153,.25); } .yheat i.l2 { background: rgba(52,211,153,.45); }
 .yheat i.l3 { background: rgba(52,211,153,.7); } .yheat i.l4 { background: #34d399; }
 .yheat i.today { box-shadow: 0 0 0 2px var(--a1); }
-.yheat i.future { opacity: .25; }
+.yheat i.future, .yheat i.before { opacity: .25; }
 .yheat-legend { display: flex; align-items: center; gap: 3px; justify-content: flex-end; }
 .yheat-legend i { width: 10px; height: 10px; border-radius: var(--r-xs); display: inline-block; }
 @media (max-width: 380px) { .prayer-row .pr b { font-size: var(--fs-xs); } }
