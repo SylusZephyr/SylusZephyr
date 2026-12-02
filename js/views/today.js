@@ -262,15 +262,18 @@ export function bind(root, _, { rerender }) {
     b.classList.toggle('done', on); setTimeout(rerender, 250);
   }));
   root.querySelector('[data-water]')?.addEventListener('click', (ev) => {
-    S.setCount(d, 'waterMl', d.waterMl + 250); S.save(); G.award(`water_${d.waterMl}`, 3, ev, { silent: true }); UI.haptic(8);
+    S.setCount(d, 'waterMl', d.waterMl + 250); S.save(); const xpKey = `water_${d.waterMl}`; G.award(xpKey, 3, ev, { silent: true }); UI.haptic(8);
     if (d.waterMl >= 1500 && !d.checks.fluids) G.setEssential('fluids', true, ev);
     rerender();
-    UI.undoToast(`Water ${(d.waterMl / 1000).toFixed(2).replace(/0$/, '')} L`, () => { S.setCount(d, 'waterMl', Math.max(0, d.waterMl - 250)); if (d.waterMl < 1500 && d.checks.fluids) G.setEssential('fluids', false); S.save(); rerender(); }, 4000);
+    UI.undoToast(`Water ${(d.waterMl / 1000).toFixed(2).replace(/0$/, '')} L`, () => { S.setCount(d, 'waterMl', Math.max(0, d.waterMl - 250)); G.revoke(xpKey); if (d.waterMl < 1500 && d.checks.fluids) G.setEssential('fluids', false); S.save(); rerender(); }, 4000);
   });
-  const removeLast = () => { d.coffee.pop(); S.save(); rerender(); };
+  // Undo also gives back a "no coffee after cutoff" tick that the drink took away.
+  let cafUnticked = false;
+  const removeLast = () => { d.coffee.pop(); if (cafUnticked) { G.setEssential('caffeine', true); cafUnticked = false; } S.save(); rerender(); };
   const addCoffee = (mg, { offerChange = false } = {}) => {
     d.coffee.push(mg == null || mg === Caf.cupMg() ? S.hm() : `${S.hm()}@${mg}`);
-    if (P.isAfterCutoff(S.hm()) && mg !== 5 && d.checks.caffeine) G.setEssential('caffeine', false);
+    cafUnticked = P.isAfterCutoff(S.hm()) && mg !== 5 && !!d.checks.caffeine;
+    if (cafUnticked) G.setEssential('caffeine', false);
     UI.haptic(8); S.save(); rerender();
     const msg = P.isAfterCutoff(S.hm()) && mg !== 5 ? 'Logged — past your cutoff' : `${mg ?? Caf.cupMg()} mg logged`;
     // "Change" swaps the drink just logged for another one from the list.
@@ -290,9 +293,9 @@ export function bind(root, _, { rerender }) {
   }));
   root.querySelectorAll('[data-usual]:not([data-usual="sleep"])').forEach((b) => b.addEventListener('click', (ev) => {
     const entry = Sh.usualMeal(b.dataset.usual); if (!entry) return;
-    Sh.logMeal(entry, ev); UI.haptic(12); rerender();
+    Sh.logMeal(entry, ev); const xpKey = `meal_${S.day().meals.length}`; UI.haptic(12); rerender();
     UI.undoToast('Logged', () => {
-      const d = S.day(); const i = d.meals.findLastIndex((m) => m.slot === entry.slot && m.name === entry.name);
+      const d = S.day(); G.revoke(xpKey); const i = d.meals.findLastIndex((m) => m.slot === entry.slot && m.name === entry.name);
       if (i >= 0) { const [m] = d.meals.splice(i, 1); d.removedMeals = [...(d.removedMeals || []), m.id]; }
       if (!d.meals.some((m) => m.slot === entry.slot)) G.setEssential(entry.slot, false);
       S.save(); rerender();

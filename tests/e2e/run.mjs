@@ -426,6 +426,31 @@ await test('Train: a day\'s walking minutes can be corrected after the undo toas
   assert.match(await p.textContent('.walk-week [data-walkday="2026-12-02"]'), /5 min/);
 });
 
+await test('Today: undo takes back what the tap changed (water points, a usual meal\'s points, the coffee-cutoff tick)', async (p) => {
+  await p.clock.install({ time: new Date('2026-12-02T07:30:00') });
+  await ready(p);
+  const xp = () => p.evaluate(() => window.__revive.S.get().game.xp);
+  const undo = async () => { await p.click('[data-undo]'); await p.waitForTimeout(150); };
+  // Oats for breakfast on two of the last days makes it the usual breakfast.
+  await p.evaluate(() => { const S = window.__revive.S; for (const i of [1, 2]) S.day(S.addDays(S.dayKey(), -i)).meals = [{ id: `o${i}`, slot: 'breakfast', name: 'Oats', kcal: 350, time: '07:30' }];
+    const d = S.day(); d.meals = []; d.checks = {}; d.coffee = []; d.waterMl = 0; S.saveNow(); });
+  await go(p, 'today');
+  let before = await xp(); await p.click('[data-water]'); assert.ok(await xp() > before); await undo();
+  assert.equal(await xp(), before, 'water undo kept its points');
+  await p.waitForSelector('[data-usual="breakfast"]');
+  before = await xp(); await p.click('[data-usual="breakfast"]'); assert.ok(await xp() > before); await undo();
+  assert.equal(await xp(), before, 'meal undo kept its points');
+  // After the 14:00 cutoff, with the essential ticked: a coffee unticks it, undo ticks it again.
+  await p.clock.setSystemTime(new Date('2026-12-02T15:00:00'));
+  await p.evaluate(() => { const S = window.__revive.S; S.get().profile.caffeineCutoff = '14:00'; window.__revive.G.setEssential('caffeine', true); S.saveNow(); });
+  await go(p, 'track'); await go(p, 'today');
+  before = await xp(); await p.click('[data-drinks]');
+  assert.equal(await p.evaluate(() => !!window.__revive.S.day().checks.caffeine), false);
+  await undo();
+  const r = await p.evaluate(() => ({ caf: !!window.__revive.S.day().checks.caffeine, n: window.__revive.S.day().coffee.length }));
+  assert.deepEqual(r, { caf: true, n: 0 }); assert.equal(await xp(), before);
+});
+
 await test('Doctor summary counts only days with something logged, and says so when a section is empty', async (p) => {
   await ready(p);
   // Opening the app on a day creates it empty; two such days plus one with breakfast ticked.
