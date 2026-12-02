@@ -252,14 +252,22 @@ export function bind(root, _, { rerender }) {
   root.querySelectorAll('[data-editmeal]').forEach((b) => b.onclick = () => Sh.editMealSheet(b.dataset.editmeal, rerender, foodKey));
   root.querySelectorAll('[data-delmeal]').forEach((b) => b.onclick = () => {
     const d = S.day(foodKey); const idx = d.meals.findIndex((m) => m.id === b.dataset.delmeal); if (idx < 0) return;
-    const [removed] = d.meals.splice(idx, 1); d.removedMeals = [...(d.removedMeals || []), removed.id]; S.save(); rerender();
-    UI.undoToast(`${tr('Removed')}: ${tr(removed.name)}`, () => { d.meals.splice(idx, 0, removed); d.removedMeals = (d.removedMeals || []).filter((x) => x !== removed.id); S.save(); rerender(); });
+    const [removed] = d.meals.splice(idx, 1); d.removedMeals = [...(d.removedMeals || []), removed.id];
+    // The last breakfast, lunch or dinner gone: its essential is no longer done (undo restores it).
+    const slot = removed.slot; const untick = ['breakfast', 'lunch', 'dinner'].includes(slot) && !!d.checks[slot] && !d.meals.some((m) => m.slot === slot);
+    if (untick) G.setEssential(slot, false, null, foodKey);
+    S.save(); rerender();
+    UI.undoToast(`${tr('Removed')}: ${tr(removed.name)}`, () => { d.meals.splice(idx, 0, removed); d.removedMeals = (d.removedMeals || []).filter((x) => x !== removed.id); if (untick) G.setEssential(slot, true, null, foodKey); S.save(); rerender(); });
   });
   root.querySelector('[data-sleepset]')?.addEventListener('click', () => sleepSettings(rerender));
   root.querySelector('[data-earlier]')?.addEventListener('click', (ev) => {
     const p = st.profile; const t = P.sleepTargets();
+    const before = { wakeAnchor: p.wakeAnchor, currentBedtime: p.currentBedtime, bedShiftStartedOn: p.bedShiftStartedOn };
     p.wakeAnchor = S.fmtMin(S.minutesOf(p.wakeAnchor) - 30); p.currentBedtime = t.bed; p.bedShiftStartedOn = S.dayKey();
-    S.save(); G.award('sleep_level_' + p.wakeAnchor, 60, ev); UI.toast('New anchor set — update your Calendar reminders', ''); rerender();
+    const xpKey = 'sleep_level_' + p.wakeAnchor;
+    S.save(); G.award(xpKey, 60, ev); rerender();
+    // A whole schedule moves with one tap, so it can be taken back.
+    UI.undoToast('New anchor set — update your Calendar reminders', () => { Object.assign(p, before); G.revoke(xpKey); S.save(); rerender(); }, 6000);
   });
   root.querySelector('[data-logsleep]')?.addEventListener('click', () => Sh.sleepSheet(rerender));
   root.querySelector('[data-weigh]')?.addEventListener('click', () => Sh.weighSheet(rerender));

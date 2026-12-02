@@ -451,6 +451,27 @@ await test('Today: undo takes back what the tap changed (water points, a usual m
   assert.deepEqual(r, { caf: true, n: 0 }); assert.equal(await xp(), before);
 });
 
+await test('Track: removing the last breakfast unticks it, and a 30-minute sleep shift can be undone', async (p) => {
+  await p.clock.install({ time: new Date('2026-12-02T12:00:00') });
+  await ready(p);
+  const st = (f) => p.evaluate(f);
+  await st(() => { const S = window.__revive.S; const d = S.day(); d.meals = [{ id: 'b1', slot: 'breakfast', name: 'Oats', kcal: 350, time: '08:00' }]; d.checks.breakfast = true; S.saveNow(); });
+  await go(p, 'track'); await p.click('[data-tab="food"]'); await p.click('[data-delmeal="b1"]');
+  assert.equal(await st(() => !!window.__revive.S.day().checks.breakfast), false, 'breakfast stayed done with no breakfast logged');
+  await p.click('[data-undo]'); await p.waitForTimeout(150);
+  assert.deepEqual(await st(() => { const d = window.__revive.S.day(); return [d.meals.length, !!d.checks.breakfast]; }), [1, true]);
+  // Bedtime target reached and five nights on the 07:30 anchor: the card offers a 30-minute shift.
+  await st(() => { const S = window.__revive.S; const s = S.get(); Object.assign(s.profile, { wakeAnchor: '07:30', sleepNeedMin: 480, currentBedtime: '23:30', bedShiftStartedOn: undefined });
+    for (let i = 1; i <= 5; i++) S.day(S.addDays(S.dayKey(), -i)).sleep = { bed: '23:30', wake: '07:30' }; S.saveNow(); });
+  await go(p, 'today'); await go(p, 'track'); await p.click('[data-tab="sleep"]');
+  const xp = await st(() => window.__revive.S.get().game.xp);
+  await p.click('[data-earlier]');
+  assert.equal(await st(() => window.__revive.S.get().profile.wakeAnchor), '07:00');
+  await p.click('[data-undo]'); await p.waitForTimeout(150);
+  const r = await st(() => { const s = window.__revive.S.get(); return [s.profile.wakeAnchor, s.profile.currentBedtime, s.game.xp]; });
+  assert.deepEqual(r, ['07:30', '23:30', xp]);
+});
+
 await test('Doctor summary counts only days with something logged, and says so when a section is empty', async (p) => {
   await ready(p);
   // Opening the app on a day creates it empty; two such days plus one with breakfast ticked.
