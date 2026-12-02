@@ -760,6 +760,9 @@ a.btn.primary { background: var(--text); color: #0b0c0e; box-shadow: none; }
   font-size: var(--fs-body);
 }
 .ess-list .check:last-child { border-bottom: 0; }
+.shop-row { display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--line); }
+.shop-row:last-child { border-bottom: 0; }
+.shop-row .check { flex: 1; border-bottom: 0; }
 .ess-list .label { font-weight: 500; }
 .prayer-row .pr.next { background: var(--surface2); box-shadow: none; }
 .prayer-row .pr.next span { color: var(--text); }

@@ -82,6 +82,7 @@ async function open(browser, vp, locale) {
     const d = S.day(); d.coffee = ['10:30']; d.waterMl = 1000; d.checks.breakfast = true; d.sleep = { bed: '02:40', wake: '10:05' };
     d.meals.push({ id: 'v1', slot: 'breakfast', name: 'Egg paratha', kcal: 620, protein: 28, time: '10:40' });
     st.prayer = { enabled: true, city: 'beijing' };
+    st.shopping = [{ id: 'eggs', done: true }, { id: 'milk', done: false }, { id: 'tortilla', done: false }];
     S.saveNow();
   }, locale);
   return { ctx, p };

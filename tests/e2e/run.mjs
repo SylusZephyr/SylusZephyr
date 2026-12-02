@@ -495,6 +495,20 @@ await test('Weigh-in: a missed day can be logged, and a correction is compared w
   assert.ok(await p.$('#wdate'), 'a future date keeps the sheet open');
 });
 
+await test('Shopping list: remove one item with undo; bought actions only when something is ticked', async (p) => {
+  await ready(p);
+  await p.evaluate(() => { const S = window.__revive.S; S.get().shopping = [{ id: 'eggs', done: false }, { id: 'milk', done: false }]; S.saveNow(); });
+  await go(p, 'cook/shop');
+  const ids = () => p.evaluate(() => window.__revive.S.get().shopping.map((x) => `${x.id}${x.done ? '+' : ''}`).join(','));
+  // Nothing bought yet: no "Move bought to pantry" to tap for free points.
+  assert.equal(await p.$('[data-shopstock]'), null); assert.equal(await p.$('[data-shopclear]'), null);
+  await p.click('[data-unshop="milk"]'); assert.equal(await ids(), 'eggs');
+  await p.click('[data-undo]'); await p.waitForTimeout(150); assert.equal(await ids(), 'eggs,milk');
+  await clear(p);
+  await p.click('[data-shop="eggs"]'); await p.click('[data-shopclear]'); assert.equal(await ids(), 'milk');
+  await p.click('[data-undo]'); await p.waitForTimeout(150); assert.equal(await ids(), 'eggs+,milk');
+});
+
 await test('Doctor summary counts only days with something logged, and says so when a section is empty', async (p) => {
   await ready(p);
   // Opening the app on a day creates it empty; two such days plus one with breakfast ticked.
