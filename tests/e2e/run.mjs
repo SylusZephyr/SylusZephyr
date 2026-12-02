@@ -408,6 +408,24 @@ await test('Train: undoing a walk takes back its points, the outdoors tick and a
   assert.equal(c.length, 1); assert.equal(c[0].cycles, 3);
 });
 
+await test('Train: a day\'s walking minutes can be corrected after the undo toast is gone', async (p) => {
+  await p.clock.install({ time: new Date('2026-12-02T12:00:00') }); // a Wednesday
+  await ready(p);
+  await p.evaluate(() => { const S = window.__revive.S; S.day().walkMin = 0; S.saveNow(); });
+  await go(p, 'train'); await p.click('[data-walk="15"]'); // meant 5
+  await p.clock.fastForward(6000); await p.waitForTimeout(100);
+  assert.equal(await p.$('[data-undo]'), null, 'the undo toast should be gone');
+  // Today and earlier days open an editor; later days in the week don't.
+  assert.equal(await p.$$eval('.walk-week [data-walkday]', (b) => b.length), 3);
+  await p.click('.walk-week [data-walkday="2026-12-02"]'); await p.waitForSelector('#walk-min');
+  assert.equal(await p.inputValue('#walk-min'), '15');
+  await p.fill('#walk-min', '-3'); await p.click('.sheet [data-save]');
+  assert.ok(await p.$('#walk-min'), 'an invalid value keeps the editor open');
+  await p.fill('#walk-min', '5'); await p.click('.sheet [data-save]'); await p.waitForTimeout(150);
+  assert.equal(await p.evaluate(() => window.__revive.S.day().walkMin), 5);
+  assert.match(await p.textContent('.walk-week [data-walkday="2026-12-02"]'), /5 min/);
+});
+
 await test('Doctor summary counts only days with something logged, and says so when a section is empty', async (p) => {
   await ready(p);
   // Opening the app on a day creates it empty; two such days plus one with breakfast ticked.
