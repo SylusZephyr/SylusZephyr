@@ -16,7 +16,7 @@ Iftar #:#	开斋 #:#	افطار #:#
 Bedtime moves # min earlier every # days · ~# days to go. Wind-down starts #:#.	就寝时间每 # 天提前 # 分钟 · 还需约 # 天。放松时间从 #:# 开始。	سونے کا وقت ہر # دن بعد # منٹ پہلے ہوتا ہے · تقریباً # دن باقی۔ آرام کا وقت #:# سے شروع ہوتا ہے۔
 Bedtime moves # min earlier every # days · ~# days to go. Wind-down starts #:#pm.	就寝时间每 # 天提前 # 分钟 · 还需约 # 天。放松时间从 #:# 开始。	سونے کا وقت ہر # دن بعد # منٹ پہلے ہوتا ہے · تقریباً # دن باقی۔ آرام کا وقت #:# سے شروع ہوتا ہے۔
 You’ve reached your ideal bedtime — hold it steady. Wind-down starts #:#.	你已达到理想就寝时间——保持住。放松时间从 #:# 开始。	آپ مثالی سونے کے وقت تک پہنچ گئے — اسے برقرار رکھیں۔ آرام کا وقت #:# سے شروع ہوتا ہے۔
-# of # left	还剩 # 项（共 # 项）	# میں سے # باقی
+# of # left	还剩 # 项（共 # 项）	{2} میں سے {1} باقی
 Week of	周起始	ہفتہ
 Fasting mode on	斋戒模式已开启	روزہ موڈ آن
 At # kg/week you reach # kg by	按每周 # 公斤的速度，你将达到 # 公斤，时间约在	# کلو فی ہفتہ کی رفتار سے آپ # کلو تک پہنچیں گے، تقریباً
@@ -104,7 +104,7 @@ h	小时	گھنٹے
 m	分	منٹ
 kg	公斤	کلو
 Try “chicken”, “breakfast”, “sleep”, “鸡蛋” or “doctor”.	试试“鸡肉”“早餐”“睡眠”“鸡蛋”或“医生”。	”چکن“، ”ناشتہ“، ”نیند“ یا ”ڈاکٹر“ تلاش کریں۔
-# of # items · tap to toggle	已有 # / # 项 · 点按切换	# میں سے # چیزیں · بدلنے کے لیے ٹیپ کریں
+# of # items · tap to toggle	已有 # / # 项 · 点按切换	{2} میں سے {1} چیزیں · بدلنے کے لیے ٹیپ کریں
 Your list is empty	清单是空的	آپ کی فہرست خالی ہے
 Open a recipe and tap “Add to list”, or plan your week to get one list for everything.	打开一个食谱并点按“加入清单”，或者规划一周，一次生成全部清单。	کوئی ترکیب کھولیں اور ”فہرست میں شامل کریں“ دبائیں، یا ہفتے کا منصوبہ بنا کر سب کی ایک فہرست بنائیں۔
 No meals logged yet	还没有记录餐食	ابھی کوئی کھانا درج نہیں

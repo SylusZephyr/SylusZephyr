@@ -23,14 +23,13 @@ Long-term consistency. Keep it simple.	长期坚持。保持简单。	طویل �
 day streak	天连续	دن کا تسلسل
 best streak	最长连续	بہترین تسلسل
 challenges	次挑战	چیلنجز
-# XP to level #	距等级 # 还差 # XP	لیول # تک # XP
-# XP to level #	还差 # XP 升到等级 #	لیول # تک # XP
+# XP to level #	还差 # XP 升到等级 #	لیول {2} تک {1} XP
 # streak freeze	# 次连续保护	# تسلسل فریز
 # streak freezes	# 次连续保护	# تسلسل فریز
 Share progress image	分享进度图	ترقی کی تصویر شیئر کریں
 Monthly recap	月度回顾	ماہانہ جائزہ
 Milestones	里程碑	سنگ میل
-# of # reached	已达成 #/#	# میں سے # حاصل
+# of # reached	已达成 #/#	{2} میں سے {1} حاصل
 Medical & follow-up	医疗与复诊	طبی معاملات اور فالو اپ
 # questions for your doctor · # lab results	# 个问医生的问题 · # 项化验结果	ڈاکٹر کے لیے # سوال · # لیب نتائج
 One-page report of your last # weeks	最近 # 周的一页报告	پچھلے # ہفتوں کی ایک صفحے کی رپورٹ
@@ -90,7 +89,7 @@ Avg fluids	平均饮水	اوسط مشروبات
 Avg sleep	平均睡眠	اوسط نیند
 Coffee/day	每日咖啡	روزانہ کافی
 Morning erections noticed	注意到晨勃	صبح کا تناؤ محسوس ہوا
-# of # logged nights	记录的 {2} 晚中有 {1} 晚	# درج راتوں میں سے #
+# of # logged nights	记录的 {2} 晚中有 {1} 晚	{2} درج راتوں میں سے {1}
 Pelvic-floor sessions	盆底肌训练次数	پیلوک فلور سیشن
 Weight	体重	وزن
 Weekly self-check scores	每周自评分数	ہفتہ وار خود جائزہ اسکور
@@ -219,7 +218,7 @@ Zinc & iron from food first	锌和铁优先从食物获取	زنک اور آئر�
 Red meat, lamb, eggs, chickpeas, nuts and seeds are rich in zinc and iron. Food sources are safer than high-dose supplements unless a test shows a deficiency.	红肉、羊肉、鸡蛋、鹰嘴豆、坚果和种子富含锌和铁。除非检查显示缺乏，食物来源比大剂量补充剂更安全。	سرخ گوشت، مٹن، انڈے، چنے، میوے اور بیج زنک اور آئرن سے بھرپور ہیں۔ جب تک ٹیسٹ کمی نہ دکھائے، خوراک زیادہ مقدار والے سپلیمنٹس سے محفوظ ہے۔
 Morning erections are a good sign	晨勃是好兆头	صبح کا تناؤ اچھی علامت ہے
 You still get them sometimes — that suggests the physical machinery still works at least part of the time. Many men notice they become more frequent as sleep improves.	你有时仍会晨勃——说明身体机能至少部分时间是正常的。很多男性发现睡眠改善后晨勃会更频繁。	یہ آپ کو کبھی کبھی ہوتا ہے — یعنی جسمانی نظام کم از کم کچھ وقت کام کرتا ہے۔ بہت سے مرد دیکھتے ہیں کہ نیند بہتر ہونے سے یہ زیادہ ہونے لگتا ہے۔
-# out of # is a win	# 项中做到 # 项就是胜利	# میں سے # بھی جیت ہے
+# out of # is a win	{2} 项中做到 {1} 项就是胜利	{2} میں سے {1} بھی جیت ہے
 Doing # essentials every day beats doing # once and then nothing for a week. Revive gives you full streak credit at #/#.	每天做 # 项基本项，胜过某天做完 # 项然后一周什么都不做。在 Revive 里完成 #/# 就算连续达标。	روزانہ # ضروری کام کرنا ایک دن # کرنے اور پھر ہفتہ بھر کچھ نہ کرنے سے بہتر ہے۔ Revive میں #/# پر پورا تسلسل شمار ہوتا ہے۔
 Fish twice a week	每周吃两次鱼	ہفتے میں دو بار مچھلی
 Salmon, mackerel and sardines give omega-# fats that support heart and blood-vessel health — the same vessels erections depend on. Air-fryer salmon takes # minutes.	三文鱼、鲭鱼和沙丁鱼富含 omega-# 脂肪酸，有益心脏和血管——勃起正依赖这些血管。空气炸锅烤三文鱼只要 # 分钟。	سالمن، میکرل اور سارڈین اومیگا-# چکنائی دیتی ہیں جو دل اور خون کی نالیوں کے لیے مفید ہے — وہی نالیاں جن پر تناؤ منحصر ہے۔ ایئر فرائر سالمن # منٹ میں بنتی ہے۔

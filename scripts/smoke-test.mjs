@@ -386,6 +386,23 @@ await test('translations keep each number with its unit (no "15 days, 3 min" for
   assert.deepEqual([...new Set(bad)], []);
 });
 
+await test('"3 of 5" keeps its order in Urdu ("5 میں سے 3"), and no key is translated twice', async () => {
+  const { readdirSync, readFileSync } = await import('node:fs');
+  // Urdu names the whole first: "X میں سے Y" is "Y of X". Filling the slots in order would print "5 of 3".
+  const bad = []; const seen = new Map(); const dup = [];
+  for (const f of readdirSync('translations').filter((x) => x.endsWith('.tsv'))) {
+    for (const line of readFileSync(`translations/${f}`, 'utf8').split('\n')) {
+      const [key, zh, ur] = line.split('\t'); if (!key || ur == null) continue;
+      if (seen.has(key) && seen.get(key) !== `${zh}\t${ur}`) dup.push(key); seen.set(key, `${zh}\t${ur}`);
+      if (/# (?:of|out of) #/.test(key) && /میں سے/.test(ur) && !/\{2\}[^{]*میں سے[^{]*\{1\}/.test(ur)) bad.push(`ur: ${key} → ${ur}`);
+      if (/XP to level/.test(key) && !/\{2\}.*\{1\}/.test(ur)) bad.push(`ur: ${key} → ${ur}`);
+    }
+  }
+  assert.deepEqual(bad, []); assert.deepEqual(dup, [], 'same key with different translations: only one can win');
+  const { translator } = await import('../js/i18n.js'); const ur = translator((await import('../js/locales/ur.js')).default);
+  assert.equal(ur('3 of 5'), '5 میں سے 3'); assert.equal(ur('50 XP to level 2'), 'لیول 2 تک 50 XP');
+});
+
 await test('food search finds the same foods in Chinese as in English (鸡蛋 = egg)', async () => {
   const { searchLocal } = await import('../js/nutrition.js');
   const names = (q) => searchLocal(q).map((f) => f.name).sort();

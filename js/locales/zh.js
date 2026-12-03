@@ -91,7 +91,7 @@ export default {
 "# of #, Very hungry": "#/#，非常饿",
 "# omelette": "# 份煎蛋卷",
 "# orange": "# 个橙子",
-"# out of # is a win": "# 项中做到 # 项就是胜利",
+"# out of # is a win": "{2} 项中做到 {1} 项就是胜利",
 "# pack": "# 包",
 "# packs": "# 包",
 "# paratha": "# 张抛饼",
