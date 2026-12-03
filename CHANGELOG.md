@@ -1,5 +1,10 @@
 # Changelog
 
+## 7.29.0
+- Edit meal: portion buttons (½, ¾, 1×, 1½, 2×) scale calories and protein, so half or double a meal needs no arithmetic.
+- Moving your only breakfast, lunch or dinner to another slot no longer leaves that meal ticked.
+- Logging a food in Chinese or Urdu: the calories and protein total is translated (it was English, and scrambled in Urdu); portion chips read ½×, 1×, 1½×, 2×.
+
 ## 7.28.0
 - Arrows on list rows show again (weekly check-in, meal plan, delivery, monthly recap), so the rows look tappable.
 - Urdu: list rows, recipe rows and recipe cards line up from the right, next to their icon.
