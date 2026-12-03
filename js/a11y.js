@@ -1,5 +1,5 @@
 import { stripEmoji } from './ui.js';
-import { translateTree } from './i18n.js';
+import { translateTree, tr } from './i18n.js';
 // Accessibility layer applied to everything the app renders: names for icon-only controls,
 // states for toggles/checkboxes/chips, label↔input links, dialog semantics and focus handling.
 // Runs on every DOM change, so new screens and sheets are covered automatically.
@@ -90,7 +90,7 @@ let scheduled = false;
 export function start() {
   const toasts = document.getElementById('toast-root');
   if (toasts) { toasts.setAttribute('role', 'status'); toasts.setAttribute('aria-live', 'polite'); }
-  document.querySelector('nav.tabbar')?.setAttribute('aria-label', 'Main');
+  document.querySelector('nav.tabbar')?.setAttribute('aria-label', tr('Main'));
   // Only the parts of the page that changed are processed — a toggle or a new sheet
   // shouldn't make the whole screen be rescanned.
   const pending = new Set();
@@ -99,7 +99,7 @@ export function start() {
     scheduled = false;
     const roots = [...pending].filter((n) => n.isConnected); pending.clear();
     roots.filter((n) => !roots.some((o) => o !== n && o.contains(n))).forEach(process);
-    document.querySelector('nav.tabbar')?.setAttribute('aria-label', 'Main');
+    document.querySelector('nav.tabbar')?.setAttribute('aria-label', tr('Main'));
     document.querySelectorAll('.tab.active').forEach((t) => t.setAttribute('aria-current', 'page'));
   };
   new MutationObserver((muts) => {
@@ -111,7 +111,9 @@ export function start() {
     }
     pending.delete(null);
     if (pending.size && !scheduled) { scheduled = true; requestAnimationFrame(run); }
-  }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'aria-label', 'placeholder', 'title'] });
+  // Labels are watched as well as content: a page update that reuses an element writes its English label
+  // back ("Back" on the next screen's topbar link), and a translated value is left alone on the next pass.
   [document.querySelector('#app'), document.querySelector('#overlay-root'), document.querySelector('#toast-root')].filter(Boolean).forEach(process);
 
   // Keep keyboard focus inside an open dialog

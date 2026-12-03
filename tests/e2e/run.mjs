@@ -747,6 +747,26 @@ for (const loc of ['zh', 'ur']) {
   });
 }
 
+// Screen readers speak aria-labels, and placeholders and tooltips are read too. Three ways they stayed English:
+// the tab bar's "Main" was written back in English after every update; a screen update that reused an element
+// rewrote its English label ("Back" going from the pantry to the plan); and a few labels had no entry at all.
+await test('Chinese and Urdu: labels, placeholders and tooltips stay translated as you move between screens', async (p) => {
+  for (const locale of ['zh', 'ur']) {
+    await ready(p, { locale });
+    await p.evaluate(() => { const S = window.__revive.S; const st = S.get();
+      (st.medical.questions ||= []).push({ id: 'q1', q: 'Q', done: false });
+      S.day(S.dayKey()).meals.push({ id: 'm1', slot: 'lunch', name: 'Egg', kcal: 500, protein: 20, time: '13:00' }); S.saveNow(); });
+    const left = new Map();
+    for (const r of ['today', 'cook', 'cook/pantry', 'cook/plan', 'cook/shop', 'cook/delivery', 'track', 'me', 'me/medical', 'me/settings', 'today']) {
+      await go(p, r);
+      if (r === 'track') { await p.click('[data-tab="food"]'); await p.waitForTimeout(150); }
+      for (const t of await p.evaluate(() => [...document.querySelectorAll('[aria-label],[placeholder],[title]')].flatMap((e) => ['aria-label', 'placeholder', 'title']
+        .map((a) => e.getAttribute(a)).filter((v) => v && /[A-Za-z]{3}/.test(v) && !/[\u3400-\u9fff\u0600-\u06ff]/.test(v) && !/@|^eyJ/.test(v))))) if (!left.has(t)) left.set(t, `${locale} ${r}`);
+    }
+    assert.deepEqual([...left].map(([t, w]) => `${w}: ${t}`), []);
+  }
+});
+
 // Axis labels used to be placed by count (every label up to eight points), so six weekly dates ran into each
 // other, two weeks of sleep rows stacked their dates on top of one another, and in Urdu start/end anchors
 // flipped and pushed the first and last dates off the chart.
