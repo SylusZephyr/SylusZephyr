@@ -1,5 +1,11 @@
 # Changelog
 
+## 7.28.0
+- Arrows on list rows show again (weekly check-in, meal plan, delivery, monthly recap), so the rows look tappable.
+- Urdu: list rows, recipe rows and recipe cards line up from the right, next to their icon.
+- Urdu: counts read the right way round ("5 میں سے 3" for 3 of 5), and the level card says "50 XP to level 2" correctly.
+- Urdu: "Week of" on the meal plan no longer reads as "Saturday".
+
 ## 7.27.0
 - Reminders on a PC or Android phone: save a calendar file and import it into Outlook, Windows Calendar or Google Calendar; iPhones keep the Safari steps.
 - Install page: Android steps, the device in hand comes first, and the PC steps read in full.
