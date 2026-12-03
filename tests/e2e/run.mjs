@@ -598,6 +598,27 @@ await test('Prayer times line up in every language, even when a name wraps (Urdu
   }
 });
 
+await test('Wrapped Urdu text keeps a line height Nastaliq needs, including text styled by utility classes', async (p) => {
+  await ready(p, { locale: 'ur' });
+  const tight = () => p.evaluate(() => {
+    const out = []; const w = document.createTreeWalker(document.querySelector('#screen'), NodeFilter.SHOW_TEXT); let n;
+    while ((n = w.nextNode())) {
+      const e = n.parentElement; if (!e || !/[؀-ۿ]/.test(n.textContent) || !e.getClientRects().length) continue;
+      const cs = getComputedStyle(e); if (cs.lineHeight === 'normal') continue;
+      const r = document.createRange(); r.selectNodeContents(n);
+      const lines = new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size;
+      const ratio = parseFloat(cs.lineHeight) / parseFloat(cs.fontSize);
+      if (lines > 1 && ratio < 1.75) out.push(`"${n.textContent.trim().slice(0, 24)}" in .${String(e.className).trim().replace(/\s+/g, '.')} at ${ratio.toFixed(2)}`);
+    }
+    return out;
+  });
+  for (const route of ['me/reminders', 'me/medical', 'me/install', 'me/prayer']) {
+    await go(p, route);
+    await p.waitForFunction(() => /[؀-ۿ]/.test(document.querySelector('#screen .card')?.textContent || ''));
+    assert.deepEqual(await tight(), [], `ur ${route}`);
+  }
+});
+
 await test('List rows show their chevron, and in Urdu their labels start at the right edge', async (p) => {
   const rows = () => p.evaluate(() => [...document.querySelectorAll('.list-item, .list-row, .card-row, .rwide')].filter((r) => r.getClientRects().length).map((r) => {
     const box = r.getBoundingClientRect(); const chev = r.querySelector('.chev svg')?.getBoundingClientRect();

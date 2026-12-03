@@ -967,8 +967,6 @@ html[lang="ur"] body { font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastalee
 html[lang="ur"] h1,
 html[lang="ur"] h2,
 html[lang="ur"] h3 { line-height: 1.8; letter-spacing: 0; }
-/* Styles that set their own tighter line height would crowd Nastaliq's stacked letters. */
-html[lang="ur"] :is(.notice, .rcard .name, .cookmode .stepbig .txt, .side-foot, .t-head h1, .moment p, .steps-list, details.learn p, .goals li, .review-focus p, .lh16) { line-height: 1.9; }
 .lang-pick button[lang="ur"] { font-family: "Noto Nastaliq Urdu", "Urdu Typesetting", sans-serif; }
 [dir="rtl"] .chev svg,
 [dir="rtl"] .icon-btn.back svg,
@@ -1177,3 +1175,8 @@ button.list-item:last-child { border-bottom: 0; }
 .pos-rel { position: relative; } .z-top { z-index: 600; }
 .c-green { color: var(--green); }
 .visually-hidden { position: absolute; opacity: 0; width: 1px; height: 1px; overflow: hidden; }
+
+/* Nastaliq stacks letters above and below the baseline, so any style with a tighter line height
+   makes wrapped Urdu lines collide. This sits after the utilities and outside the app layer on
+   purpose: an unlayered utility such as .lh16 would otherwise win over it whatever its specificity. */
+html[lang="ur"] :is(.notice, .rcard .name, .cookmode .stepbig .txt, .side-foot, .t-head h1, .moment p, .steps-list, details.learn p, .goals li, .review-focus p, .plain-list, .lh16) { line-height: 1.9; }
