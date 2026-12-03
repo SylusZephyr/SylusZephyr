@@ -1,5 +1,10 @@
 # Changelog
 
+## 7.31.0
+- Chinese and Urdu: about 90 pieces of English are translated, including Cancel on every confirm dialog, the Medical add sheets, the sleep plan, the PIN lock, the account screen and the share image.
+- Your patterns: each habit gets its own line, e.g. "Ate breakfast — Energy 3.8/5 on those days vs 3.1/5 on others".
+- The exertion warning after a weekly check-in has a button to call the local emergency number.
+
 ## 7.30.0
 - Prayer times on Today sit on one line in every language, even when a prayer name wraps (Urdu "طلوع آفتاب").
 - Urdu: wrapped text in Reminders, Medical, Install, saved-meal notes and prayer tips no longer has its lines running into each other.
