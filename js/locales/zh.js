@@ -1338,6 +1338,7 @@ export default {
 "Poke the sweet potato with a fork. Air fry #°C.": "用叉子在红薯上戳几个洞。#°C 空气炸。",
 "Poor": "差",
 "Porn and real-life arousal": "色情内容与现实中的兴奋",
+"Portion": "份量",
 "Potato chunks in first, spray oil, salt. #°C.": "先放土豆块，喷油加盐。#°C。",
 "Potato, boiled/baked": "土豆",
 "Potatoes": "土豆",

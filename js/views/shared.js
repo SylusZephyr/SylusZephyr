@@ -31,14 +31,17 @@ export function logMeal(entry, ev, k = S.dayKey()) {
 
 // Correct a logged meal (portion, time or slot) without deleting and logging it again.
 /** @param {string} id @param {() => void} [onDone] @param {string} [k] the day the meal is on */
+const PORTIONS = [[0.5, '½'], [0.75, '¾'], [1, '1×'], [1.5, '1½'], [2, '2×']];
+
 export function editMealSheet(id, onDone, k = S.dayKey()) {
   const d = S.day(k); const m = d.meals.find((x) => x.id === id); if (!m) return;
-  const slots = ['breakfast', 'lunch', 'dinner', 'snack']; let slot = m.slot || 'snack';
+  const slots = ['breakfast', 'lunch', 'dinner', 'snack']; let slot = m.slot || 'snack'; const from = slot;
   // Built-in names are stored in English and shown translated; keep the stored name unless it was changed.
   const shown = tr(m.name);
   UI.openSheet(`<h2>Edit meal</h2>
     <div class="field"><label for="em-name">Name</label><input id="em-name" value="${UI.esc(shown)}"></div>
     <div class="seg mb12" role="group" aria-label="Meal">${slots.map((s) => `<button data-emslot="${s}" class="${s === slot ? 'on' : ''}">${SLOT_LABEL[s]}</button>`).join('')}</div>
+    <div class="field"><label>Portion</label><div class="seg" role="group" aria-label="Portion">${PORTIONS.map(([f, l]) => `<button data-emportion="${f}" class="${f === 1 ? 'on' : ''}"><span dir="ltr">${l}</span></button>`).join('')}</div></div>
     <div class="grid2">
       <div class="field"><label for="em-kcal">kcal</label><input id="em-kcal" type="number" inputmode="numeric" min="1" max="5000" value="${m.kcal}"></div>
       <div class="field"><label for="em-p">Protein (g)</label><input id="em-p" type="number" inputmode="numeric" min="0" max="300" value="${m.protein ?? 0}"></div>
@@ -47,12 +50,20 @@ export function editMealSheet(id, onDone, k = S.dayKey()) {
     <button class="btn primary block mt8" id="em-save">Save</button>`, {
     onMount: (el, close) => {
       el.querySelectorAll('[data-emslot]').forEach((b) => b.onclick = () => { slot = b.dataset.emslot; el.querySelectorAll('[data-emslot]').forEach((x) => x.classList.toggle('on', x === b)); });
+      // Portion scales what was logged ("I only ate half"), so the numbers don't have to be worked out by hand.
+      el.querySelectorAll('[data-emportion]').forEach((b) => b.onclick = () => {
+        const f = +b.dataset.emportion; el.querySelectorAll('[data-emportion]').forEach((x) => x.classList.toggle('on', x === b));
+        el.querySelector('#em-kcal').value = String(Math.max(1, Math.round(m.kcal * f))); el.querySelector('#em-p').value = String(Math.round((m.protein ?? 0) * f));
+      });
       el.querySelector('#em-save').onclick = (ev) => {
         const kcal = parseInt(el.querySelector('#em-kcal').value, 10); const protein = parseInt(el.querySelector('#em-p').value, 10);
         if (!(kcal >= 1 && kcal <= 5000)) { UI.toast('Enter calories between 1 and 5000', ''); el.querySelector('#em-kcal').focus(); return; }
         const time = el.querySelector('#em-time').value;
         Object.assign(m, { name: ((v) => (!v || v === shown ? m.name : v))(el.querySelector('#em-name').value.trim()), kcal, protein: protein >= 0 && protein <= 300 ? protein : m.protein, slot, time: /^\d{2}:\d{2}$/.test(time) ? time : m.time });
-        if (['breakfast', 'lunch', 'dinner'].includes(slot)) G.setEssential(slot, true, ev, k);
+        const MAIN = ['breakfast', 'lunch', 'dinner'];
+        // Moved out of the only breakfast, lunch or dinner: that meal is no longer done.
+        if (from !== slot && MAIN.includes(from) && d.checks[from] && !d.meals.some((x) => x.slot === from)) G.setEssential(from, false, null, k);
+        if (MAIN.includes(slot)) G.setEssential(slot, true, ev, k);
         S.save(); UI.toast('Saved', ''); close(); onDone && onDone();
       };
     },
