@@ -750,7 +750,7 @@ for (const loc of ['zh', 'ur']) {
 // Axis labels used to be placed by count (every label up to eight points), so six weekly dates ran into each
 // other, two weeks of sleep rows stacked their dates on top of one another, and in Urdu start/end anchors
 // flipped and pushed the first and last dates off the chart.
-await test('Chart labels never overlap or run off the chart, in English, Chinese and Urdu', async (p) => {
+await test('Chart labels never overlap, run off the chart or stay English, in English, Chinese and Urdu', async (p) => {
   for (const locale of ['en', 'zh', 'ur']) {
     await ready(p, { locale });
     await p.evaluate(() => { const S = window.__revive.S; const st = S.get();
@@ -766,6 +766,8 @@ await test('Chart labels never overlap or run off the chart, in English, Chinese
         const ts = [...svg.querySelectorAll('text')].filter((t) => t.textContent.trim()).map((t) => { const b = t.getBoundingClientRect(); const k = sb.width / svg.viewBox.baseVal.width; const mid = (b.top + b.bottom) / 2; const half = ur ? 6 * k : b.height / 2; return { t: t.textContent, l: b.left, r: b.right, top: mid - half, bot: mid + half }; });
         for (const a of ts) if (a.l < sb.left - 0.5 || a.r > sb.right + 0.5) out.push(`${where}: "${a.t}" runs off the chart`);
         ts.forEach((a, i) => ts.slice(i + 1).forEach((b) => { if (a.l < b.r - 0.5 && b.l < a.r - 0.5 && a.top < b.bot - 0.5 && b.top < a.bot - 0.5) out.push(`${where}: "${a.t}" overlaps "${b.t}"`); }));
+        // Chart text is drawn in SVG, which the translation pass skips, so English axis times ("8p", "6am") stayed.
+        if (ur || where.startsWith('zh')) for (const t of ts) if (/[A-Za-z]/.test(t.t)) out.push(`${where}: "${t.t}" is English`);
         return out; }), { where: `${locale} ${r}`, ur: locale === 'ur' })));
     }
     assert.deepEqual(bad, []);

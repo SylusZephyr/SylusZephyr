@@ -84,7 +84,7 @@ export function curveSvg(k = S.dayKey(), now = new Date()) {
   const X = (m) => (m / 1440) * W; const Y = (v) => pt + (1 - v / hi) * (H - pt - pb);
   const line = pts.map((p, i) => `${i ? 'L' : 'M'}${X(p.m).toFixed(1)},${Y(p.y).toFixed(1)}`).join(' ');
   const bed = dayMin(P.sleepTargets(k).bed); const at = nowDayMin(now);
-  const ticks = [6, 12, 18, 0].map((h) => ({ m: ((h - S.DAY_ROLLOVER_HOUR) * 60 + 1440) % 1440, l: h === 0 ? '12am' : h === 12 ? '12pm' : h > 12 ? `${h - 12}pm` : `${h}am` }));
+  const ticks = [6, 12, 18, 0].map((h) => ({ m: ((h - S.DAY_ROLLOVER_HOUR) * 60 + 1440) % 1440, l: S.hourLabel(h) }));
   return `<svg class="chart caf-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Estimated caffeine through the day">
     <defs><linearGradient id="cafg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f59e0b" stop-opacity=".45"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></linearGradient></defs>
     <line x1="0" x2="${W}" y1="${Y(SLEEP_SAFE_MG)}" y2="${Y(SLEEP_SAFE_MG)}" stroke="rgba(52,211,153,.55)" stroke-dasharray="3 4"/>
