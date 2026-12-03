@@ -588,6 +588,16 @@ await test('Urdu cook mode: "Step 4 of 5" reads right to left like the step it l
   assert.equal(r.n, 'rtl'); assert.ok(Math.abs(r.nr - r.tr) <= 2, `counter ends at ${r.nr}, step text at ${r.tr}`);
 });
 
+await test('Prayer times line up in every language, even when a name wraps (Urdu "طلوع آفتاب")', async (p) => {
+  for (const locale of ['en', 'zh', 'ur']) {
+    await ready(p, { locale });
+    await p.evaluate(() => { const S = window.__revive.S; S.get().prayer.enabled = true; S.saveNow(); });
+    await go(p, 'today'); await p.waitForSelector('#screen .prayer-row .pr b');
+    const tops = await p.$$eval('#screen .prayer-row .pr b', (b) => b.map((x) => Math.round(x.getBoundingClientRect().top)));
+    assert.equal(new Set(tops).size, 1, `${locale}: prayer times at ${tops.join(', ')}`);
+  }
+});
+
 await test('List rows show their chevron, and in Urdu their labels start at the right edge', async (p) => {
   const rows = () => p.evaluate(() => [...document.querySelectorAll('.list-item, .list-row, .card-row, .rwide')].filter((r) => r.getClientRects().length).map((r) => {
     const box = r.getBoundingClientRect(); const chev = r.querySelector('.chev svg')?.getBoundingClientRect();
