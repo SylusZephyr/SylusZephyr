@@ -709,6 +709,8 @@ await test('Search results are translated: meal search and app-wide search', asy
     }
     // The portion step: picked food, portion chips and the running total.
     await p.click('.sheet [data-food]'); await p.waitForSelector('.sheet #food-g');
+    // The card is translated by the pass that follows each change; wait for it, not for a fixed time.
+    await p.waitForFunction(() => document.querySelector('.sheet [data-logfood]')?.textContent.trim() !== 'Log it', null, { timeout: 3000 }).catch(() => {});
     assert.deepEqual(await untranslated(p), [], `${locale} portion step`);
     await clear(p);
     // App-wide search: headings, recipe and food lines.
