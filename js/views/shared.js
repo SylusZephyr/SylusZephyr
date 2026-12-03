@@ -31,6 +31,7 @@ export function logMeal(entry, ev, k = S.dayKey()) {
 
 // Correct a logged meal (portion, time or slot) without deleting and logging it again.
 /** @param {string} id @param {() => void} [onDone] @param {string} [k] the day the meal is on */
+/** @type {Array<[number, string]>} */
 const PORTIONS = [[0.5, '½×'], [0.75, '¾×'], [1, '1×'], [1.5, '1½×'], [2, '2×']];
 
 export function editMealSheet(id, onDone, k = S.dayKey()) {
