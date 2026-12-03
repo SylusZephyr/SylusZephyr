@@ -412,7 +412,7 @@ await test('Every English text written in the screens has a Chinese and Urdu ent
   const files = ['js/', 'js/views/'].flatMap((d) => readdirSync(d).filter((f) => f.endsWith('.js')).map((f) => d + f));
   const unescape = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ');
   // Brand and product names, URLs and file names read the same in every language.
-  const SAME = /^(Revive|Android|BMI|Revive\.ics|Revive summary|https?:\/\/\S+)$/;
+  const SAME = /^(Revive|Android|BMI|Revive\.ics|Revive summary|https?:\/\/\S+|\S+@\S+\.\w+|eyJ\w*…)$/;
   const missing = new Set();
   // Every text a toast can show, including both sides of a ternary and template literals whose
   // placeholders are numbers (a placeholder that is itself text, such as a label, is translated on its own).
@@ -437,6 +437,9 @@ await test('Every English text written in the screens has a Chinese and Urdu ent
       ...[...src.matchAll(/\bconfirmSheet\([^,]+,\s*'([^']+)'(?:,\s*'([^']+)')?/g)].flatMap((m) => [m[1], m[2]]),
       ...[...src.matchAll(/\.textContent = '([^']+)'/g)].map((m) => m[1]),
       ...toastTexts(src),
+      // Labels screen readers speak, search hints and tooltips; numbers inside them count as #.
+      ...[...src.matchAll(/\b(?:aria-label|placeholder|title)="([^"<>]*[A-Za-z]{3}[^"<>]*)"/g)].map((m) => m[1])
+        .filter((t) => !/\$\{(?![^}]*(?:length|\]|\.(?:kcal|protein)\b))/.test(t.replace(/\$\{[^}]*(?:length|toFixed|Math\.)[^}]*\}|\$\{\w+\[i\]\}/g, '0'))).map((t) => t.replace(/\$\{[^}]*\}/g, '0')),
     ];
     for (const raw of found) {
       if (!raw) continue;

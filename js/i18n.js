@@ -84,7 +84,9 @@ export function translateTree(root, cat = catalog, skip = SKIP + ', [data-doc-la
     const trimmed = raw.replace(/\s+/g, ' ').trim(); const out = tr(trimmed);
     if (out !== trimmed) n.nodeValue = raw.match(/^\s*/)[0] + out + raw.match(/\s*$/)[0];
   }
-  /** @type {ParentNode} */ (root).querySelectorAll?.('[placeholder],[aria-label],[title]').forEach((el) => {
+  // The root itself too: a page update often changes the very element that carries the label.
+  const own = root.nodeType === 1 && /** @type {Element} */ (root).matches('[placeholder],[aria-label],[title]') ? [root] : [];
+  [...own, ...(/** @type {ParentNode} */ (root).querySelectorAll?.('[placeholder],[aria-label],[title]') || [])].forEach((/** @type {Element} */ el) => {
     for (const a of ATTRS) { const v = el.getAttribute(a); if (v && /[A-Za-z]/.test(v)) { const o = tr(v.trim()); if (o !== v.trim()) el.setAttribute(a, o); } }
   });
 }
