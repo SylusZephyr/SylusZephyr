@@ -1338,6 +1338,7 @@ export default {
 "Poke the sweet potato with a fork. Air fry #°C.": "شکرقندی میں کانٹے سے سوراخ کریں۔ #°C پر ایئر فرائی کریں۔",
 "Poor": "خراب",
 "Porn and real-life arousal": "فحش مواد اور حقیقی جوش",
+"Portion": "مقدار",
 "Potato chunks in first, spray oil, salt. #°C.": "پہلے آلو کے ٹکڑے، تیل اسپرے، نمک۔ #°C۔",
 "Potato, boiled/baked": "آلو، ابلا / بیکڈ",
 "Potatoes": "آلو",

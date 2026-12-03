@@ -247,7 +247,7 @@ await test('Impossible numbers are refused: custom meal calories and profile', a
   assert.equal(await p.locator('#ob-kg').count(), 0);
 });
 
-await test('A logged meal can be edited from Track: portion, slot and time', async (p) => {
+await test('A logged meal can be edited from Track: portion, slot and time; moving the only breakfast unticks it', async (p) => {
   await ready(p);
   await p.evaluate(() => { const S = window.__revive.S; S.day().meals.push({ id: 'em1', slot: 'snack', name: 'Egg paratha', kcal: 620, protein: 28, time: '10:40' }); S.saveNow(); });
   await go(p, 'track'); await p.click('#screen .seg [data-tab="food"]').catch(() => {}); await p.waitForSelector('#screen [data-editmeal="em1"]');
@@ -259,6 +259,13 @@ await test('A logged meal can be edited from Track: portion, slot and time', asy
   const m = await p.evaluate(() => window.__revive.S.day().meals.find((x) => x.id === 'em1'));
   assert.deepEqual([m.name, m.kcal, m.protein, m.time, m.slot], ['Egg paratha', 450, 20, '09:15', 'breakfast']);
   assert.equal(await p.evaluate(() => !!window.__revive.S.day().checks.breakfast), true, 'breakfast essential ticked');
+  // Half a portion halves what was logged; moving the only breakfast to lunch unticks breakfast.
+  await p.click('#screen [data-editmeal="em1"]'); await p.waitForSelector('.sheet [data-emportion="0.5"]');
+  await p.click('.sheet [data-emportion="0.5"]');
+  assert.deepEqual([await p.inputValue('#em-kcal'), await p.inputValue('#em-p')], ['225', '10']);
+  await p.click('.sheet [data-emslot="lunch"]'); await p.click('#em-save'); await p.waitForTimeout(300);
+  const after = await p.evaluate(() => { const d = window.__revive.S.day(); const x = d.meals.find((y) => y.id === 'em1'); return [x.kcal, x.protein, x.slot, !!d.checks.breakfast, !!d.checks.lunch]; });
+  assert.deepEqual(after, [225, 10, 'lunch', false, true]);
 });
 
 await test('Track › Food: a forgotten meal can be logged on an earlier day', async (p) => {
