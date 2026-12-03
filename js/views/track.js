@@ -195,7 +195,11 @@ function etaLine() {
   const tr = weightTrend(); const goal = S.get().profile.goalKgMin;
   if (!tr) return '';
   if (tr.eta === 'reached') return `<p class="small mt8 c-green fw7">Trend is in your goal zone. Now hold it.</p>`;
-  if (!tr.eta) return `<p class="small mt8 muted">Trend ${tr.perWeek >= 0 ? '+' : ''}${tr.perWeek.toFixed(2)} kg/week — not climbing yet, so no goal date. One extra shake a day (≈+300 kcal) usually starts it moving.</p>`;
+  // Words instead of a +/− sign: in Urdu a leading sign lands on the wrong side of the number.
+  const rate = Math.abs(tr.perWeek).toFixed(2);
+  if (!tr.eta) return `<p class="small mt8 muted">${tr.perWeek < 0
+    ? `Trend: down ${rate} kg a week — no goal date while it’s falling. One extra shake a day (≈300 kcal) usually turns it around.`
+    : `Trend: up ${rate} kg a week — too slow for a goal date yet. One extra shake a day (≈300 kcal) usually speeds it up.`}</p>`;
   const eta = /** @type {Date} */ (tr.eta);
   return `<p class="small mt8"><span>At ${tr.perWeek.toFixed(2)} kg/week you reach ${goal} kg by</span> <b>${eta.toLocaleDateString(S.uiLocale(), { day: 'numeric', month: 'long', year: eta.getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined })}</b></p>`;
 }

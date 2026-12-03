@@ -96,3 +96,16 @@ Import	导入	امپورٹ کریں
 All your logs, progress, XP and settings will be erased from this phone. This cannot be undone.	你在这部手机上的所有记录、进度、XP 和设置都将被清除，且无法撤销。	اس فون سے آپ کے تمام اندراجات، پیش رفت، XP اور ترتیبات مٹ جائیں گی۔ یہ واپس نہیں ہو سکتا۔
 Delete all	全部删除	سب حذف کریں
 # h	# 小时	# گھنٹے
+Trend: down # kg a week — no goal date while it’s falling. One extra shake a day (≈# kcal) usually turns it around.	趋势：每周下降 # 公斤——体重在降时无法估算达标日期。每天多喝一杯奶昔（≈# 千卡）通常就能扭转。	رجحان: ہر ہفتے # کلو کمی — وزن گرتے ہوئے ہدف کی تاریخ نہیں بنتی۔ روزانہ ایک اضافی شیک (≈# کیلوریز) عموماً رخ بدل دیتا ہے۔
+Trend: up # kg a week — too slow for a goal date yet. One extra shake a day (≈# kcal) usually speeds it up.	趋势：每周增加 # 公斤——还太慢，暂时无法估算达标日期。每天多喝一杯奶昔（≈# 千卡）通常能加快。	رجحان: ہر ہفتے # کلو اضافہ — ابھی ہدف کی تاریخ کے لیے بہت آہستہ۔ روزانہ ایک اضافی شیک (≈# کیلوریز) عموماً رفتار بڑھا دیتا ہے۔
+Lying down, knees bent. Breathe normally.	平躺，屈膝。正常呼吸。	لیٹ کر، گھٹنے موڑ کر۔ عام طریقے سے سانس لیں۔
+Lying or sitting. Breathe normally.	躺着或坐着。正常呼吸。	لیٹ کر یا بیٹھ کر۔ عام طریقے سے سانس لیں۔
+Sitting and standing. Breathe normally.	坐着和站着。正常呼吸。	بیٹھ کر اور کھڑے ہو کر۔ عام طریقے سے سانس لیں۔
+Standing / walking. Breathe normally.	站立 / 行走。正常呼吸。	کھڑے ہو کر / چلتے ہوئے۔ عام طریقے سے سانس لیں۔
+Not for me	不合我口味	میرے لیے نہیں
+Meh	一般	بس ٹھیک
+# (solo #, partner #)	#（独自 #，与伴侣 #）	# (اکیلے #، ساتھی کے ساتھ #)
+solo #% · partner #%	独自 #% · 与伴侣 #%	اکیلے #% · ساتھی کے ساتھ #%
+solo — · partner #%	独自 — · 与伴侣 #%	اکیلے — · ساتھی کے ساتھ #%
+solo #% · partner —	独自 #% · 与伴侣 —	اکیلے #% · ساتھی کے ساتھ —
+solo — · partner —	独自 — · 与伴侣 —	اکیلے — · ساتھی کے ساتھ —

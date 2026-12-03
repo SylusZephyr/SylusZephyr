@@ -119,7 +119,7 @@ export function render() {
 // Guided session runner
 function runSession(rerender) {
   const wk = pfWeek(); const ph = pfPhase(wk);
-  const seq = [{ kind: 'intro', s: 5, label: 'Get ready', sub: ph.pos + '. Breathe normally.' }];
+  const seq = [{ kind: 'intro', s: 5, label: 'Get ready', sub: `${ph.pos}. Breathe normally.` }];
   for (let i = 0; i < ph.reps; i++) { seq.push({ kind: 'squeeze', s: ph.hold, label: 'Squeeze & lift', sub: `Hold ${i + 1}/${ph.reps}` }); seq.push({ kind: 'relax', s: ph.rest, label: 'Fully relax', sub: 'Let it all go' }); }
   seq.push({ kind: 'intro', s: 5, label: 'Quick flicks next', sub: 'Fast squeeze-release, 1 second each' });
   for (let i = 0; i < ph.flicks; i++) { seq.push({ kind: 'squeeze', s: 1, label: 'Flick!', sub: `${i + 1}/${ph.flicks}` }); seq.push({ kind: 'relax', s: 1, label: 'Release', sub: '' }); }

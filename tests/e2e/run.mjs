@@ -724,6 +724,29 @@ for (const loc of ['zh', 'ur']) {
   });
 }
 
+// A fresh install hides most data-driven text (trends, patterns, the doctor summary's tables, ratings),
+// so the crawl above never sees it. Three weeks of history bring it all on screen.
+for (const loc of ['zh', 'ur']) {
+  await test(`${loc === 'zh' ? 'Chinese' : 'Urdu'}: screens full of data are translated too`, async (p) => {
+    await ready(p, { locale: loc });
+    await p.evaluate(() => { const S = window.__revive.S; const st = S.get();
+      for (let i = 0; i <= 20; i++) { const d = S.day(S.addDays(S.dayKey(), -i));
+        d.energy = i % 2 ? 4 : 1; d.mood = i % 2 ? 3 : 2; d.checks.breakfast = !!(i % 2); d.waterMl = i % 2 ? 2000 : 500; d.pf = i % 2;
+        d.meals.push({ id: 'm' + i, slot: 'breakfast', name: 'Egg', kcal: 520, protein: 20, time: '09:10' }); d.sleep = { bed: '01:30', wake: '09:00' }; }
+      st.weights = [0, 7, 14].map((n, j) => ({ date: S.addDays(S.dayKey(), -n), kg: 62 + j * 0.3 }));
+      st.medical.visits.push({ id: 'v1', date: S.dayKey(), who: 'Clinic', notes: 'Notes' });
+      st.sxLog = [{ date: S.dayKey(), type: 1, firm: 2, kept: 1, time: 0, semen: 1, anxious: true }];
+      st.recipeNotes = { egg_paratha: { rating: 1 } }; S.saveNow(); });
+    const left = new Map(); const note = async (where) => { for (const t of await untranslated(p)) if (!/^(Egg|Clinic|Notes)$/.test(t) && !left.has(t)) left.set(t, where); };
+    for (const r of ['today', 'track', 'train', 'cook/r/egg_paratha', 'me', 'me/medical', 'me/summary']) {
+      await go(p, r); await note(r);
+      if (r === 'track') for (const t of ['food', 'sleep', 'body', 'checkins']) { await p.click(`[data-tab="${t}"]`); await p.waitForTimeout(150); await note(`track/${t}`); }
+    }
+    await go(p, 'train'); await p.click('#screen [data-pf]'); await p.waitForTimeout(300); await note('trainer');
+    assert.deepEqual([...left].map(([t, w]) => `${w}: ${t}`), []);
+  });
+}
+
 // Runs as the phone app would: a Capacitor shell with no plugins, so nothing is really scheduled.
 await test('Search results are translated: meal search and app-wide search', async (p) => {
   // The language crawl never types a query, so search results need their own check.
