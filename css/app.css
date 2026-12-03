@@ -604,7 +604,7 @@ a.card:hover { transform: translateY(-2px); border-color: rgba(255,181,71,.35); 
 .chip.swatch i { width: 14px; height: 14px; border-radius: 50%; display: inline-block; box-shadow: 0 0 0 2px rgba(255,255,255,.12); }
 .hidden { display: none !important; }
 .prayer-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
-.prayer-row .pr { text-align: center; border-radius: var(--r-md); background: transparent; padding: 6px 0; }
+.prayer-row .pr { display: flex; flex-direction: column; justify-content: space-between; text-align: center; border-radius: var(--r-md); background: transparent; padding: 6px 0; }
 .prayer-row .pr span { display: block; font-size: var(--fs-xs); color: var(--muted); font-weight: 600; }
 .prayer-row .pr b { display: block; font-size: var(--fs-sm); margin-top: 2px; font-variant-numeric: tabular-nums; }
 .prayer-row .pr b small { font-size: var(--fs-xs); font-weight: 700; margin-inline-start: 1px; color: var(--muted); }
