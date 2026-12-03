@@ -94,15 +94,15 @@ export function insights() {
   if (days.length < 5) return { need: 5 - days.length, list: [] };
   const avg = (arr, f) => arr.length ? arr.reduce((a, k) => a + f(st.days[k]), 0) / arr.length : null;
   const tests = [
-    { t: 'slept 7h+', f: (d) => { const m = P.sleepDurationMin(d.sleep?.bed, d.sleep?.wake); return m != null && m >= 420; } },
-    { t: 'ate 3 main meals', f: (d) => new Set(d.meals.filter((m) => m.slot !== 'snack').map((m) => m.slot)).size >= 3 },
-    { t: 'drank 1.5 L+', f: (d) => d.waterMl >= 1500 },
-    { t: 'ate breakfast', f: (d) => d.checks.breakfast },
-    { t: 'had no coffee after cutoff', f: (d) => !d.coffee.some((c) => P.isAfterCutoff(c)) },
-    { t: 'did pelvic-floor training', f: (d) => (d.pf || 0) > 0 },
-    { t: 'went outdoors', f: (d) => d.checks.outdoors },
+    { t: 'Slept 7h+', f: (d) => { const m = P.sleepDurationMin(d.sleep?.bed, d.sleep?.wake); return m != null && m >= 420; } },
+    { t: 'Ate 3 main meals', f: (d) => new Set(d.meals.filter((m) => m.slot !== 'snack').map((m) => m.slot)).size >= 3 },
+    { t: 'Drank 1.5 L+', f: (d) => d.waterMl >= 1500 },
+    { t: 'Ate breakfast', f: (d) => d.checks.breakfast },
+    { t: 'No coffee after cutoff', f: (d) => !d.coffee.some((c) => P.isAfterCutoff(c)) },
+    { t: 'Did pelvic-floor training', f: (d) => (d.pf || 0) > 0 },
+    { t: 'Went outdoors', f: (d) => d.checks.outdoors },
   ];
-  for (const m of [{ key: 'energy', label: 'energy' }, { key: 'mood', label: 'mood' }]) {
+  for (const m of [{ key: 'energy', label: 'Energy' }, { key: 'mood', label: 'Mood' }]) {
     for (const tt of tests) {
       const yes = days.filter((k) => tt.f(st.days[k]) && st.days[k][m.key] != null); const no = days.filter((k) => !tt.f(st.days[k]) && st.days[k][m.key] != null);
       if (yes.length < 2 || no.length < 2) continue;
@@ -129,7 +129,7 @@ function insightsCard() {
   const r = insights();
   return `<div class="card"><div class="kicker">Your patterns</div>
     ${r.need ? `<p class="muted small">Log energy & mood on ${r.need} more day${r.need === 1 ? '' : 's'} to unlock personal insights — what actually makes <i>you</i> feel better.</p>${S.day().energy == null ? '<button class="btn mt12" data-feel>Log how you feel</button>' : ''}`
-      : r.list.length ? r.list.map((x) => `<div class="row row-line"><span class="fs-lg">${x.diff > 0 ? '' : ''}</span><div class="grow small">On days you <b>${x.t}</b>, your ${x.metric} averages <b>${x.a.toFixed(1)}</b>/5 vs ${x.b.toFixed(1)}/5</div></div>`).join('') + '<p class="tiny faint mt8">Patterns, not proof — but your own data is the best motivator.</p>'
+      : r.list.length ? r.list.map((x) => `<div class="row row-line"><div class="grow small"><b>${x.t}</b><div class="muted">${x.metric} ${x.a.toFixed(1)}/5 on those days vs ${x.b.toFixed(1)}/5 on others</div></div></div>`).join('') + '<p class="tiny faint mt8">Patterns, not proof — but your own data is the best motivator.</p>'
       : '<p class="muted small">No clear patterns yet. Keep logging — they usually appear after 1–2 weeks.</p>'}</div>`;
 }
 

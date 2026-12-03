@@ -403,6 +403,36 @@ await test('"3 of 5" keeps its order in Urdu ("5 میں سے 3"), and no key is 
   assert.equal(ur('3 of 5'), '5 میں سے 3'); assert.equal(ur('50 XP to level 2'), 'لیول 2 تک 50 XP');
 });
 
+await test('Every English text written in the screens has a Chinese and Urdu entry', async () => {
+  // The browser crawl only sees screens and sheets it opens, so a confirm dialog, an error state or a sheet
+  // behind a less common button can stay English for months. This reads the source instead: text between
+  // tags, toast and confirm texts, and messages set with textContent.
+  const { readdirSync, readFileSync } = await import('node:fs');
+  const zh = (await import('../js/locales/zh.js')).default;
+  const files = ['js/', 'js/views/'].flatMap((d) => readdirSync(d).filter((f) => f.endsWith('.js')).map((f) => d + f));
+  const unescape = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ');
+  // Brand and product names, URLs and file names read the same in every language.
+  const SAME = /^(Revive|Android|BMI|Revive\.ics|Revive summary|https?:\/\/\S+)$/;
+  const missing = new Set();
+  for (const f of files) {
+    const src = readFileSync(f, 'utf8');
+    const found = [
+      ...[...src.matchAll(/>([^<>`{}]*[A-Za-z]{3}[^<>`{}]*)</g)].map((m) => m[1]),
+      ...[...src.matchAll(/\b(?:toast|confirmSheet)\(\s*'([^'$]+)'/g)].map((m) => m[1]),
+      ...[...src.matchAll(/\bconfirmSheet\([^,]+,\s*'([^']+)'(?:,\s*'([^']+)')?/g)].flatMap((m) => [m[1], m[2]]),
+      ...[...src.matchAll(/\.textContent = '([^']+)'/g)].map((m) => m[1]),
+    ];
+    for (const raw of found) {
+      if (!raw) continue;
+      const text = unescape(raw.replace(/\s+/g, ' ').trim());
+      // Skip code that happens to sit between > and < (comparisons, selectors, arrow functions).
+      if (!/[A-Za-z]{3}/.test(text) || /[=;$]|&&|\|\||=>|^[.[#,('"]|\)\s*\.|'\s*[)+:]|[(?+]\s*'|^\w+\.\w+$|^\w+$(?<![A-Z]\w*)/.test(text) || SAME.test(text)) continue;
+      if (zh[text.replace(/\d+(?:[.,]\d+)?/g, '#')] == null) missing.add(`${f}: ${text}`);
+    }
+  }
+  assert.deepEqual([...missing], []);
+});
+
 await test('food search finds the same foods in Chinese as in English (鸡蛋 = egg)', async () => {
   const { searchLocal } = await import('../js/nutrition.js');
   const names = (q) => searchLocal(q).map((f) => f.name).sort();
