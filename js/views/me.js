@@ -364,19 +364,26 @@ function settings() {
 
 function install() {
   const canPc = !!window.__canInstall;
-  return `<div class="topbar">${back()}<div class="grow"><h1 class="h-sub">Install Revive</h1><div class="sub">iPhone and Windows PC</div></div></div>
-  <div class="card"><div class="kicker">Windows PC</div>
+  // The steps for the device in hand come first.
+  const android = /Android/i.test(navigator.userAgent); const ios = isIOS();
+  const pc = `<div class="card"><div class="kicker">Windows PC</div>
     ${canPc ? '<button class="btn primary block mb12" data-installpc>Install on this PC</button>' : ''}
     <div class="small lh18">
     1. Open <b>https://syluszephyr.github.io/SylusZephyr/</b> in <b>Microsoft Edge</b> or <b>Google Chrome</b>.<br>
-    2. Click the <b>Install</b> icon in the address bar (a monitor with ⬇), or menu <b>⋯ → Apps → Install Revive</b>.<br>
+    2. Click the <b>Install</b> icon in the address bar (a monitor with a down arrow), or menu <b>⋯ → Apps → Install Revive</b>.<br>
     3. Revive opens in its own window and appears in the <b>Start menu</b> — right-click it to <b>Pin to taskbar</b>.<br>
     4. Works offline. Lock with <b>Windows Hello</b> (face, fingerprint or PIN) in Settings.<br>
-    Keyboard: <kbd>1</kbd>–<kbd>5</kbd> switch tabs · <kbd>Esc</kbd> closes · type your PIN on the lock screen.</div></div>
-  <div class="card"><div class="kicker">iPhone</div><div class="small lh18">
+    Keyboard: <kbd>1</kbd>–<kbd>5</kbd> switch tabs · <kbd>Esc</kbd> closes · type your PIN on the lock screen.</div></div>`;
+  const iphone = `<div class="card"><div class="kicker">iPhone</div><div class="small lh18">
     1. Open the same link in <b>Safari</b> (not WeChat’s browser).<br>
     2. Tap <b>Share</b> → <b>Add to Home Screen</b> → <b>Add</b>.<br>
-    3. Always open Revive from the Home Screen icon.</div></div>
+    3. Always open Revive from the Home Screen icon.</div></div>`;
+  const droid = `<div class="card"><div class="kicker">Android</div><div class="small lh18">
+    1. Open the same link in <b>Chrome</b>.<br>
+    2. Tap the menu (three dots) → <b>Install app</b> or <b>Add to Home Screen</b>.<br>
+    3. Revive gets its own icon and works offline.</div></div>`;
+  return `<div class="topbar">${back()}<div class="grow"><h1 class="h-sub">Install Revive</h1><div class="sub">iPhone, Android and Windows PC</div></div></div>
+  ${(ios ? [iphone, droid, pc] : android ? [droid, iphone, pc] : [pc, iphone, droid]).join('')}
   <div class="card"><div class="kicker">Phone ⇄ PC</div><p class="small muted lh16">Each device keeps its own private data — nothing is uploaded, so they don’t sync automatically. To move your progress, use <b>Me → Settings → Export file</b> on one device and <b>Import file</b> on the other (AirDrop, WeChat File Transfer or a USB cable).</p></div>
   <div class="notice">In China, github.io can be slow — load it once (VPN if needed). After that it works offline on both devices.</div>`;
 }
