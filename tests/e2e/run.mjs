@@ -647,7 +647,7 @@ await test('Doctor summary counts only days with something logged, and says so w
 const ROUTES = ['today', 'cook', 'cook/delivery', 'cook/pantry', 'cook/plan', 'cook/shop', 'cook/r/egg_paratha', 'cook/r/egg_muffins', 'train', 'track',
   'me', 'me/account', 'me/credits', 'me/medical', 'me/prayer', 'me/settings', 'me/summary', 'me/badges', 'me/saved', 'me/reminders', 'me/install'];
 const SHEET_BUTTONS = ['[data-logmeal]', '[data-drinks]', '[data-filters]', '[data-search]', '[data-weigh]', '[data-logsleep]', '[data-ci]', '[data-recap]', '[data-sleepset]', '[data-errlog]'];
-const ALLOWED = 'Revive|Wajid|Supabase|iPhone|Windows|Android|OLED|ISNA|UTC|PHQ|XP|Face ID|Hello|Google|Meituan|Ele\\.me|Hema|CC BY|CC0|Public domain|Commons|Wikimedia|Open Food Facts|PIN|BMI|kcal|GitHub|JSON|ICS|PDF|Kegel|Safari|Microsoft Edge|^Esc$';
+const ALLOWED = 'Revive|Wajid|Supabase|iPhone|Windows|Android|OLED|ISNA|UTC|PHQ|XP|Face ID|Hello|Google|Meituan|Ele\\.me|Hema|CC BY|CC0|Public domain|Commons|Wikimedia|Open Food Facts|PIN|BMI|GitHub|JSON|ICS|PDF|Kegel|Safari|Microsoft Edge|^Esc$';
 const untranslated = (p) => p.evaluate((allowed) => {
   const ok = new RegExp(allowed); const out = [];
   for (const root of [document.querySelector('#app'), document.querySelector('#overlay-root')]) {
@@ -707,6 +707,11 @@ await test('Search results are translated: meal search and app-wide search', asy
       await p.waitForTimeout(150);
       assert.deepEqual(await untranslated(p), [], `${locale} "${q}"`);
     }
+    // The portion step: picked food, portion chips and the running total.
+    await p.click('.sheet [data-food]'); await p.waitForSelector('.sheet #food-g');
+    // The card is translated by the pass that follows each change; wait for it, not for a fixed time.
+    await p.waitForFunction(() => document.querySelector('.sheet [data-logfood]')?.textContent.trim() !== 'Log it', null, { timeout: 3000 }).catch(() => {});
+    assert.deepEqual(await untranslated(p), [], `${locale} portion step`);
     await clear(p);
     // App-wide search: headings, recipe and food lines.
     await go(p, 'today'); await p.click('#screen [data-search]'); await p.waitForSelector('.sheet #gs-q');

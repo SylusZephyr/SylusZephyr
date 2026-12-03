@@ -31,7 +31,8 @@ export function logMeal(entry, ev, k = S.dayKey()) {
 
 // Correct a logged meal (portion, time or slot) without deleting and logging it again.
 /** @param {string} id @param {() => void} [onDone] @param {string} [k] the day the meal is on */
-const PORTIONS = [[0.5, '½'], [0.75, '¾'], [1, '1×'], [1.5, '1½'], [2, '2×']];
+/** @type {Array<[number, string]>} */
+const PORTIONS = [[0.5, '½×'], [0.75, '¾×'], [1, '1×'], [1.5, '1½×'], [2, '2×']];
 
 export function editMealSheet(id, onDone, k = S.dayKey()) {
   const d = S.day(k); const m = d.meals.find((x) => x.id === id); if (!m) return;
@@ -168,8 +169,8 @@ export function mealSheet(onDone, preset = {}) {
         const portion = (f) => {
           let grams = f.portionG;
           const draw = () => { const n = forPortion(f, grams); return `<div class="card tight mt12"><div class="row">${f.image ? `<img src="${UI.esc(f.image)}" alt="" referrerpolicy="no-referrer" class="img-44">` : ''}<div class="grow"><b>${UI.esc(f.name)}</b><div class="muted small">${f.kcal100} kcal · ${f.protein100} g protein per 100 g</div></div></div>
-            <div class="chips mt12">${[0.5, 1, 1.5, 2].map((m) => `<button class="chip ${Math.abs(grams - f.portionG * m) < 0.5 ? 'on' : ''}" data-mult="${m}">${m === 1 ? '' : m + ' × '}${UI.esc(f.portionLabel)}</button>`).join('')}</div>
-            <div class="row mt12"><input id="food-g" type="number" inputmode="decimal" value="${Math.round(grams)}" class="w110"><span class="muted">grams</span><div class="grow te"><b class="fs-lg">${n.kcal}</b> kcal · <b>${n.protein}</b> g</div></div>
+            <div class="chips mt12"><span class="muted small">${UI.esc(f.portionLabel)}</span>${PORTIONS.filter(([m]) => m !== 0.75).map(([m, l]) => `<button class="chip ${Math.abs(grams - f.portionG * m) < 0.5 ? 'on' : ''}" data-mult="${m}"><span dir="ltr">${l}</span></button>`).join('')}</div>
+            <div class="row mt12"><input id="food-g" type="number" inputmode="decimal" value="${Math.round(grams)}" class="w110"><span class="muted">grams</span><div class="grow te"><span dir="auto"><b class="fs-lg">${n.kcal}</b> ${tr('kcal')} · <b>${n.protein}</b> ${tr('g')}</span></div></div>
             <label class="row mt12 gap10"><input type="checkbox" id="food-save" class="sz20"><span class="small">Save to My meals</span></label>
             <div class="grid2 mt12"><button class="btn" data-back>Back</button><button class="btn primary" data-logfood>Log it</button></div></div>`; };
           const mount = () => {

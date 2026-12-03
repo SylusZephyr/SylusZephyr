@@ -1995,6 +1995,7 @@ export default {
 "for chest pain or pressure, fainting, severe breathlessness, an erection lasting more than # hours, or thoughts of self-harm.": "سینے میں درد یا دباؤ، بے ہوشی، شدید سانس پھولنا، # گھنٹے سے زیادہ تناؤ، یا خود کو نقصان پہنچانے کے خیالات کے لیے۔",
 "for chest pain or pressure, fainting, severe breathlessness, an erection lasting more than # hours, or thoughts of self-harm. Mental health hotline": "سینے میں درد یا دباؤ، بے ہوشی، شدید سانس پھولنا، # گھنٹے سے زیادہ تناؤ، یا خود کو نقصان پہنچانے کے خیالات کے لیے۔ ذہنی صحت ہیلپ لائن",
 "fresh": "تازہ",
+"g": "گرام",
 "grab-and-go": "فوراً لے جائیں",
 "grams": "گرام",
 "h": "گھنٹے",

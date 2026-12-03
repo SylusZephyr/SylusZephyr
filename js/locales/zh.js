@@ -1995,6 +1995,7 @@ export default {
 "for chest pain or pressure, fainting, severe breathlessness, an erection lasting more than # hours, or thoughts of self-harm.": "：胸痛或胸闷、晕厥、严重气短、勃起超过 # 小时，或有自伤念头。",
 "for chest pain or pressure, fainting, severe breathlessness, an erection lasting more than # hours, or thoughts of self-harm. Mental health hotline": "：胸痛或胸闷、晕厥、严重气短、勃起超过 # 小时，或有自伤念头。心理援助热线",
 "fresh": "清新",
+"g": "克",
 "grab-and-go": "拿了就走",
 "grams": "克",
 "h": "小时",
