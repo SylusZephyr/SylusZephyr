@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.30.0
+- Prayer times on Today sit on one line in every language, even when a prayer name wraps (Urdu "طلوع آفتاب").
+- Urdu: wrapped text in Reminders, Medical, Install, saved-meal notes and prayer tips no longer has its lines running into each other.
+
 ## 7.29.0
 - Edit meal: portion buttons (½, ¾, 1×, 1½, 2×) scale calories and protein, so half or double a meal needs no arithmetic.
 - Moving your only breakfast, lunch or dinner to another slot no longer leaves that meal ticked.
