@@ -129,7 +129,7 @@ Snack / shake	加餐 / 奶昔	ہلکا کھانا / شیک
 Tap to log	点击记录	درج کرنے کے لیے ٹیپ کریں
 Due now — tap to log	现在该吃了——点击记录	ابھی کا وقت — درج کرنے کے لیے ٹیپ کریں
 Pelvic-floor session	盆底肌训练	پیلوک فلور سیشن
-# of # today · # min	今天 #/# 次 · # 分钟	آج # میں سے # · # منٹ
+# of # today · # min	今天 #/# 次 · # 分钟	آج {2} میں سے {1} · {3} منٹ
 Today	今天	آج
 How do you feel?	你感觉怎么样？	آپ کیسا محسوس کر رہے ہیں؟
 Energy and mood, # seconds	精力和情绪，# 秒	توانائی اور موڈ، # سیکنڈ
@@ -156,7 +156,7 @@ You have room: one more cup still clears before #:#am.	还有余量：再喝一�
 Eat next	下一餐	اگلا کھانا
 All recipes	全部食谱	تمام تراکیب
 # min · # kcal · # g protein	# 分钟 · # 千卡 · # 克蛋白质	# منٹ · # کیلوری · # گرام پروٹین
-You have # of #	已有 #/# 样	آپ کے پاس # میں سے # ہیں
+You have # of #	已有 #/# 样	آپ کے پاس {2} میں سے {1} ہیں
 You have everything	食材齐全	سب کچھ موجود ہے
 Fluids, # L or more	饮水 # 升以上	مشروبات، # لیٹر یا زیادہ
 Sleep plan	睡眠计划	نیند کا منصوبہ
@@ -174,7 +174,7 @@ Log a meal	记录一餐	کھانا درج کریں
 Add # ml water	加 # 毫升水	# ملی لیٹر پانی شامل کریں
 Log coffee or tea	记录咖啡或茶	کافی یا چائے درج کریں
 Log sleep	记录睡眠	نیند درج کریں
-# of #	#/#	# میں سے #
+# of #	#/#	{2} میں سے {1}
 Estimated caffeine through the day	全天咖啡因估算	دن بھر کیفین کا اندازہ
 Main	主导航	مرکزی
 # halal recipes · air fryer & no-cook	# 道清真食谱 · 空气炸锅和免开火	# حلال تراکیب · ایئر فرائر اور بغیر پکائے
