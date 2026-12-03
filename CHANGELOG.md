@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.27.0
+- Reminders on a PC or Android phone: save a calendar file and import it into Outlook, Windows Calendar or Google Calendar; iPhones keep the Safari steps.
+- Install page: Android steps, the device in hand comes first, and the PC steps read in full.
+
 ## 7.26.0
 - Chinese: "All in pantry" is translated, and ingredients, shopping items and delivery dishes no longer show their Chinese name twice.
 - Urdu cook mode: the step counter sits on the right with the step it labels.
