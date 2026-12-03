@@ -23,7 +23,10 @@ const axePath = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
 
 const browser = await chromium.launch();
 const results = [];
+// E2E_GREP=<regex> runs only the matching tests, for quick checks while working on one area.
+const only = process.env.E2E_GREP ? new RegExp(process.env.E2E_GREP, 'i') : null;
 async function test(name, fn, { allowErrors = false } = {}) {
+  if (only && !only.test(name)) return;
   const ctx = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 1 });
   const page = await ctx.newPage(); const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -576,6 +579,26 @@ await test('Urdu cook mode: "Step 4 of 5" reads right to left like the step it l
   await go(p, 'cook/r/egg_paratha'); await p.click('[data-cook]'); await p.waitForSelector('#cm-num');
   const r = await p.evaluate(() => { const end = (el) => { const g = document.createRange(); g.selectNodeContents(el); return Math.round(g.getBoundingClientRect().right); }; const n = document.querySelector('#cm-num'); const t = document.querySelector('#cm-txt'); return { n: getComputedStyle(n).direction, nr: end(n), tr: end(t) }; });
   assert.equal(r.n, 'rtl'); assert.ok(Math.abs(r.nr - r.tr) <= 2, `counter ends at ${r.nr}, step text at ${r.tr}`);
+});
+
+await test('List rows show their chevron, and in Urdu their labels start at the right edge', async (p) => {
+  const rows = () => p.evaluate(() => [...document.querySelectorAll('.list-item, .list-row, .card-row, .rwide')].filter((r) => r.getClientRects().length).map((r) => {
+    const box = r.getBoundingClientRect(); const chev = r.querySelector('.chev svg')?.getBoundingClientRect();
+    const g = r.querySelector('.grow'); const rg = document.createRange(); rg.selectNodeContents(g?.firstElementChild || g || r); const t = rg.getBoundingClientRect();
+    return { name: r.textContent.trim().slice(0, 30), chev: chev ? Math.round(chev.width) : -1, gapRight: Math.round(box.right - t.right), gapLeft: Math.round(t.left - box.left) };
+  }));
+  for (const locale of ['en', 'ur']) {
+    await ready(p, { locale });
+    for (const route of ['today', 'cook', 'me']) {
+      await go(p, route);
+      for (const r of await rows()) {
+        if (r.chev !== -1) assert.ok(r.chev >= 16, `${locale} ${route}: "${r.name}" chevron is ${r.chev}px wide`);
+        // Each row leads with an icon, thumb or nothing; the label should sit beside it, within ~110px of the leading edge.
+        if (locale === 'ur') assert.ok(r.gapRight <= 110, `ur ${route}: "${r.name}" label ends ${r.gapRight}px from the right edge`);
+        else assert.ok(r.gapLeft <= 110, `en ${route}: "${r.name}" label starts ${r.gapLeft}px from the left edge`);
+      }
+    }
+  }
 });
 
 await test('Reminders on the web: iPhone steps on an iPhone, calendar-file steps on a PC or Android', async (p) => {
