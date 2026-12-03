@@ -1846,7 +1846,7 @@ export default {
 "Water or decaf after this": "اس کے بعد پانی یا ڈی کیف",
 "Watermelon": "تربوز",
 "Wednesday": "بدھ",
-"Week of": "ہفتہ",
+"Week of": "ہفتے کا آغاز",
 "Week warrior": "ہفتے کا جنگجو",
 "Weekly challenge": "ہفتہ وار چیلنج",
 "Weekly check-in": "ہفتہ وار جائزہ",
