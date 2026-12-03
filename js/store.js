@@ -31,6 +31,12 @@ export function prettyTime(hhmm) {
   const ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12;
   return `${h}:${pad(m)}${ap}`;
 }
+// A whole hour for chart axes: "8p" / "8pm" in English, "20:00" in Chinese and Urdu, as prettyTime does.
+/** @param {number} h 0–23 @param {boolean} [short] drop the "m" of am/pm where space is tight */
+export function hourLabel(h, short = false) {
+  if (typeof document !== 'undefined' && document.documentElement.lang && document.documentElement.lang !== 'en') return `${pad(h)}:00`;
+  return `${h % 12 || 12}${h >= 12 ? 'p' : 'a'}${short ? '' : 'm'}`;
+}
 export const uiLocale = () => { const l = (typeof document !== 'undefined' && document.documentElement.lang) || 'en'; return l === 'en' ? 'en-GB' : l === 'zh' ? 'zh-CN' : l === 'ur' ? 'ur-PK' : l; };
 // Creating a date formatter is expensive; screens format hundreds of dates, so reuse them.
 const fmtCache = new Map();
