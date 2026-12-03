@@ -677,7 +677,8 @@ await test('Doctor summary counts only days with something logged, and says so w
 // Allowed: brand and product names, photo authors, URLs, and text already mixed with CJK/Arabic script.
 const ROUTES = ['today', 'cook', 'cook/delivery', 'cook/pantry', 'cook/plan', 'cook/shop', 'cook/r/egg_paratha', 'cook/r/egg_muffins', 'train', 'track',
   'me', 'me/account', 'me/credits', 'me/medical', 'me/prayer', 'me/settings', 'me/summary', 'me/badges', 'me/saved', 'me/reminders', 'me/install'];
-const SHEET_BUTTONS = ['[data-logmeal]', '[data-drinks]', '[data-filters]', '[data-search]', '[data-weigh]', '[data-logsleep]', '[data-ci]', '[data-recap]', '[data-sleepset]', '[data-errlog]'];
+const SHEET_BUTTONS = ['[data-logmeal]', '[data-drinks]', '[data-filters]', '[data-search]', '[data-weigh]', '[data-logsleep]', '[data-ci]', '[data-recap]', '[data-sleepset]', '[data-errlog]',
+  '[data-addq]', '[data-addvisit]', '[data-addlab]', '[data-clr="cleared"]', '[data-clear]', '[data-lock]', '[data-control]', '[data-feel]', '[data-weekly]', '[data-walkday]'];
 const ALLOWED = 'Revive|Wajid|Supabase|iPhone|Windows|Android|OLED|ISNA|UTC|PHQ|XP|Face ID|Hello|Google|Meituan|Ele\\.me|Hema|CC BY|CC0|Public domain|Commons|Wikimedia|Open Food Facts|PIN|BMI|GitHub|JSON|ICS|PDF|Kegel|Safari|Microsoft Edge|^Esc$';
 const untranslated = (p) => p.evaluate((allowed) => {
   const ok = new RegExp(allowed); const out = [];

@@ -315,7 +315,7 @@ export function checkinSheet(type, onDone) {
             <div class="card mt12"><div class="kicker">If you ever feel unsafe or in crisis</div>${Region.region().crisis.map((c) => `<a class="list-item" href="tel:${c.num.replace(/[^0-9]/g, '')}"><div class="li-ico">${UI.ICON.phone}</div><div class="grow"><b>${c.num}</b><div class="muted small">${UI.esc(c.name)}</div></div></a>`).join('')}</div>
             <button class="btn block mt8" data-ok>OK</button>`, { onMount: (s2, c2) => s2.querySelector('[data-ok]').onclick = c2 });
         } else if (type === 'energy' && score.redFlag) {
-          UI.openSheet(`<h2>Exertion symptoms noted </h2><p class="muted mt8">You reported dizziness, breathlessness or chest discomfort during effort this week. Please get this checked soon and avoid strenuous activity until you have. If you have chest pain or pressure now, fainting or severe breathlessness, call <b>${Region.region().ambulance}</b>.</p><button class="btn block mt16" data-ok>I understand</button>`, { onMount: (s2, c2) => s2.querySelector('[data-ok]').onclick = c2 });
+          UI.openSheet(`<h2>Exertion symptoms noted </h2><p class="muted mt8">You reported dizziness, breathlessness or chest discomfort during effort this week. Please get this checked soon and avoid strenuous activity until you have. If you have chest pain or pressure now, fainting or severe breathlessness, call emergency services now.</p><a class="btn danger block mt16" href="tel:${Region.region().ambulance}">Call ${Region.region().ambulance}</a><button class="btn block mt8" data-ok>I understand</button>`, { onMount: (s2, c2) => s2.querySelector('[data-ok]').onclick = c2 });
         } else UI.toast('Check-in saved', def.e);
         onDone && onDone();
       };

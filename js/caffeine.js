@@ -2,6 +2,7 @@
 // then cleared with a half-life of about 5 hours (it varies a lot between people).
 import * as S from './store.js';
 import * as P from './plan.js';
+import { tr } from './i18n.js';
 
 export const HALF_LIFE_MIN = 300;
 const ABSORB_MIN = 45;
@@ -89,7 +90,7 @@ export function curveSvg(k = S.dayKey(), now = new Date()) {
     <path d="${line} L${W},${H - pb} L0,${H - pb} Z" fill="url(#cafg)"/>
     <path d="${line}" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linejoin="round"/>
     <line x1="${X(bed)}" x2="${X(bed)}" y1="${pt}" y2="${H - pb}" stroke="#a78bfa" stroke-width="1.5"/>
-    <text x="${Math.min(W - 4, X(bed) + 4)}" y="${pt + 9}" text-anchor="${X(bed) > W - 40 ? 'end' : 'start'}" fill="#c4b5fd">bed</text>
+    <text x="${Math.min(W - 4, X(bed) + 4)}" y="${pt + 9}" text-anchor="${X(bed) > W - 40 ? 'end' : 'start'}" fill="#c4b5fd">${tr('bed')}</text>
     <circle cx="${X(at)}" cy="${Y(levelAt(k, at))}" r="4" fill="#f59e0b" stroke="#0b0f1a" stroke-width="2"/>
     ${ticks.map((t) => `<text x="${X(t.m)}" y="${H - 3}" text-anchor="middle">${t.l}</text>`).join('')}
   </svg>`;
