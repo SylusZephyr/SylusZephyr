@@ -312,7 +312,7 @@ await test('Track › Body: one weight rate on the card, and its label matches t
     S.get().weights = [[35, 61.2], [28, 61.6], [21, 62], [14, 61.8], [7, 62.5]].map(([n, kg]) => ({ date: k(n), kg })); S.saveNow(); });
   await go(p, 'track'); await p.click('#screen [data-tab="body"]'); await p.waitForTimeout(300);
   const t = await p.evaluate(() => document.querySelector('#screen').innerText);
-  const rates = [...t.matchAll(/([+−-]?\d+\.\d+) kg\/week/g)].map((m) => Math.abs(parseFloat(m[1].replace('−', '-'))));
+  const rates = [...t.matchAll(/(\d+\.\d+) kg(?:\/week| a week)/g)].map((m) => parseFloat(m[1]));
   assert.ok(rates.length >= 2, t);
   assert.ok(rates.every((r) => r === rates[0]), `rates differ: ${rates}`);
   assert.ok(rates[0] > 0.25 && !/right on track/.test(t), 'a rate above 0.25 is not "right on track"');
@@ -508,12 +508,12 @@ await test('Weigh-in: a missed day can be logged, and a correction is compared w
   const sawToast = (text) => p.waitForFunction((t) => (document.querySelector('#toast-root')?.textContent || '').includes(t), text, { timeout: 8000 }).then(() => true, () => false);
   // Forgot last Wednesday's weigh-in: log it for that day.
   await open(); await p.fill('#wdate', '2026-11-25'); await p.fill('#wkg', '71.5'); await p.click('#wsave');
-  assert.ok(await sawToast('-0.5 kg since last time'));
+  assert.ok(await sawToast('Down 0.5 kg since last time'));
   // Today's weight, then a correction to it: compared with 25 Nov, not with today's first entry.
   await open(); await p.fill('#wkg', '71'); await p.click('#wsave');
   await open(); assert.equal(await p.inputValue('#wkg'), '71', "today's weight is shown for correction");
   await p.fill('#wkg', '70.8'); await p.click('#wsave');
-  assert.ok(await sawToast('-0.7 kg since last time'), 'the correction was compared with 25 Nov');
+  assert.ok(await sawToast('Down 0.7 kg since last time'), 'the correction was compared with 25 Nov');
   assert.deepEqual(await p.evaluate(() => window.__revive.S.get().weights), [{ date: '2026-11-18', kg: 72 }, { date: '2026-11-25', kg: 71.5 }, { date: '2026-12-02', kg: 70.8 }]);
   // A future date is refused.
   await open(); await p.fill('#wdate', '2026-12-09'); await p.click('#wsave');
@@ -746,6 +746,31 @@ for (const loc of ['zh', 'ur']) {
     assert.deepEqual([...left].map(([t, w]) => `${w}: ${t}`), []);
   });
 }
+
+// Axis labels used to be placed by count (every label up to eight points), so six weekly dates ran into each
+// other, two weeks of sleep rows stacked their dates on top of one another, and in Urdu start/end anchors
+// flipped and pushed the first and last dates off the chart.
+await test('Chart labels never overlap or run off the chart, in English, Chinese and Urdu', async (p) => {
+  for (const locale of ['en', 'zh', 'ur']) {
+    await ready(p, { locale });
+    await p.evaluate(() => { const S = window.__revive.S; const st = S.get();
+      for (let i = 0; i <= 20; i++) { const d = S.day(S.addDays(S.dayKey(), -i)); d.waterMl = 500 + i * 50; d.coffee = [{ at: '08:00', mg: 80 }];
+        d.meals.push({ id: 'm' + i, slot: 'lunch', name: 'Egg', kcal: 900 + i * 20, protein: 30, time: '13:00' }); d.sleep = { bed: '23:30', wake: '07:00' }; }
+      st.weights = Array.from({ length: 8 }, (_, j) => ({ date: S.addDays(S.dayKey(), -7 * (7 - j)), kg: 60 + j * 0.2 })); S.saveNow(); });
+    const bad = [];
+    for (const r of ['today', 'track:food', 'track:sleep', 'track:body']) {
+      const [h, tab] = r.split(':'); await go(p, h); if (tab) { await p.click(`[data-tab="${tab}"]`); await p.waitForTimeout(150); }
+      bad.push(...(await p.evaluate(({ where, ur }) => [...document.querySelectorAll('#screen svg.chart')].flatMap((svg) => {
+        const sb = svg.getBoundingClientRect(); const out = [];
+        // Nastaliq's line box is about twice its letters, so Urdu rows are compared by the 12 px the letters use.
+        const ts = [...svg.querySelectorAll('text')].filter((t) => t.textContent.trim()).map((t) => { const b = t.getBoundingClientRect(); const k = sb.width / svg.viewBox.baseVal.width; const mid = (b.top + b.bottom) / 2; const half = ur ? 6 * k : b.height / 2; return { t: t.textContent, l: b.left, r: b.right, top: mid - half, bot: mid + half }; });
+        for (const a of ts) if (a.l < sb.left - 0.5 || a.r > sb.right + 0.5) out.push(`${where}: "${a.t}" runs off the chart`);
+        ts.forEach((a, i) => ts.slice(i + 1).forEach((b) => { if (a.l < b.r - 0.5 && b.l < a.r - 0.5 && a.top < b.bot - 0.5 && b.top < a.bot - 0.5) out.push(`${where}: "${a.t}" overlaps "${b.t}"`); }));
+        return out; }), { where: `${locale} ${r}`, ur: locale === 'ur' })));
+    }
+    assert.deepEqual(bad, []);
+  }
+});
 
 // Runs as the phone app would: a Capacitor shell with no plugins, so nothing is really scheduled.
 await test('Search results are translated: meal search and app-wide search', async (p) => {

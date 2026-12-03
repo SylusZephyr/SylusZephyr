@@ -203,7 +203,7 @@ export async function maybeWeeklyReview() {
   st.game.reviewed = thisWk; S.save();
   const w = weekInsight(lastWk); const r = w.now;
   if (r.logged < 2) return;
-  const delta = (a, b) => (!w.comparable || a === b ? '' : `<em class="${a > b ? 'up' : 'down'}">${a > b ? '+' : '−'}${Math.abs(a - b)}</em>`);
+  const delta = (a, b) => (!w.comparable || a === b ? '' : `<em dir="ltr" class="${a > b ? 'up' : 'down'}">${a > b ? '+' : '−'}${Math.abs(a - b)}</em>`);
   const cell = (v, prev, label) => `<div><b>${v}${delta(v, prev)}</b><span>${label}</span></div>`;
   await UI.celebrate({
     rarity: 'Last week', title: `${r.secured} of 7 days on track`,

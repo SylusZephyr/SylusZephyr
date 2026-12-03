@@ -226,7 +226,7 @@ export function sleepSheet(onDone) {
         if (mins < 60 || mins > 16 * 60) { UI.toast(`That would be ${Math.floor(mins / 60)} h ${mins % 60} min of sleep. Check the times.`, ''); return; }
         const onAnchor = saveSleep({ bed, wake, q, morningErection: sh.querySelector('#sl-me').checked }, ev);
         close(); onDone && onDone();
-        UI.toast(onAnchor ? 'On-anchor wake-up! Sleep plan ' : 'Sleep logged', '');
+        UI.toast(onAnchor ? 'Woke up on time — sleep plan on track' : 'Sleep logged', '');
       };
     },
   });
@@ -369,8 +369,9 @@ export function weighSheet(onDone) {
         const prev = before(k);
         st.weights = st.weights.filter((w) => w.date !== k); st.weights.push({ date: k, kg }); st.weights.sort((a, b) => a.date.localeCompare(b.date));
         S.save(); G.award(`weigh_${S.weekKey(k)}`, 30, ev); G.checkBadges(); close();
-        const diff = prev ? kg - prev.kg : 0;
-        UI.toast(prev ? `${diff >= 0 ? '+' : ''}${diff.toFixed(1)} kg since last time` : 'Weight saved', '');
+        // Words rather than a sign, which Urdu would place on the far side of the number.
+        const diff = prev ? Math.round((kg - prev.kg) * 10) / 10 : 0;
+        UI.toast(!prev ? 'Weight saved' : diff > 0 ? `Up ${diff.toFixed(1)} kg since last time` : diff < 0 ? `Down ${(-diff).toFixed(1)} kg since last time` : 'Same as last time', '');
         onDone && onDone();
       };
     },
