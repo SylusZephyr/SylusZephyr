@@ -109,3 +109,16 @@ solo #% · partner #%	独自 #% · 与伴侣 #%	اکیلے #% · ساتھی کے
 solo — · partner #%	独自 — · 与伴侣 #%	اکیلے — · ساتھی کے ساتھ #%
 solo #% · partner —	独自 #% · 与伴侣 —	اکیلے #% · ساتھی کے ساتھ —
 solo — · partner —	独自 — · 与伴侣 —	اکیلے — · ساتھی کے ساتھ —
+Up # kg a week	每周增加 # 公斤	ہر ہفتے # کلو اضافہ
+Down # kg a week	每周减少 # 公斤	ہر ہفتے # کلو کمی
+Up # kg since last time	比上次增加 # 公斤	پچھلی بار سے # کلو زیادہ
+Down # kg since last time	比上次减少 # 公斤	پچھلی بار سے # کلو کم
+Same as last time	与上次相同	پچھلی بار جتنا ہی
+Weight saved	体重已保存	وزن محفوظ ہو گیا
+Lock on: Face ID / Windows Hello + PIN	已上锁：Face ID / Windows Hello + PIN	لاک آن: Face ID / Windows Hello + PIN
+Lock on: PIN	已上锁：PIN	لاک آن: PIN
+Could not send code	验证码发送失败	کوڈ نہیں بھیجا جا سکا
+Wrong or expired code	验证码错误或已过期	کوڈ غلط ہے یا اس کی میعاد ختم ہو گئی
+Google sign-in failed	Google 登录失败	Google سائن اِن ناکام رہا
+Could not delete account	账号删除失败	اکاؤنٹ حذف نہیں ہو سکا
+Woke up on time — sleep plan on track	按时起床——睡眠计划进展顺利	وقت پر جاگے — نیند کا منصوبہ ٹھیک چل رہا ہے

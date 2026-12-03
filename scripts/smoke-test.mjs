@@ -414,6 +414,21 @@ await test('Every English text written in the screens has a Chinese and Urdu ent
   // Brand and product names, URLs and file names read the same in every language.
   const SAME = /^(Revive|Android|BMI|Revive\.ics|Revive summary|https?:\/\/\S+)$/;
   const missing = new Set();
+  // Every text a toast can show, including both sides of a ternary and template literals whose
+  // placeholders are numbers (a placeholder that is itself text, such as a label, is translated on its own).
+  const toastTexts = (src) => [...src.matchAll(/\btoast\(/g)].flatMap((m) => {
+    let i = m.index + m[0].length, depth = 0; const start = i;
+    for (; i < src.length; i++) { const c = src[i];
+      if (c === "'" || c === '`') { const q = c; for (i++; i < src.length && src[i] !== q; i++) if (src[i] === '\\') i++; else if (q === '`' && src[i] === '$' && src[i + 1] === '{') { let d = 0; for (; i < src.length; i++) { if (src[i] === '{') d++; else if (src[i] === '}' && --d === 0) break; } } continue; }
+      if (c === '(') depth++; else if (c === ')') { if (!depth--) break; } else if (c === ',' && !depth) break; }
+    const arg = src.slice(start, i);
+    return [...arg.matchAll(/'([^'\n]*[A-Za-z]{3}[^'\n]*)'|`((?:[^`$]|\$\{(?:[^{}`]|\{[^{}]*\})*\})*)`/g)].flatMap((t) => {
+      if (t[1] != null) return [t[1]];
+      const parts = [...t[2].matchAll(/\$\{((?:[^{}]|\{[^{}]*\})*)\}/g)].map((x) => x[1]);
+      return parts.every((x) => /length|toFixed|Math\.|^\(?-?\w+\)?$|\.(?:min|level)\b|\+ ?1\b/.test(x) && !/LABEL|label|name|tr\(/i.test(x))
+        ? [t[2].replace(/\$\{(?:[^{}]|\{[^{}]*\})*\}/g, '0')] : [];
+    });
+  });
   for (const f of files) {
     const src = readFileSync(f, 'utf8');
     const found = [
@@ -421,6 +436,7 @@ await test('Every English text written in the screens has a Chinese and Urdu ent
       ...[...src.matchAll(/\b(?:toast|confirmSheet)\(\s*'([^'$]+)'/g)].map((m) => m[1]),
       ...[...src.matchAll(/\bconfirmSheet\([^,]+,\s*'([^']+)'(?:,\s*'([^']+)')?/g)].flatMap((m) => [m[1], m[2]]),
       ...[...src.matchAll(/\.textContent = '([^']+)'/g)].map((m) => m[1]),
+      ...toastTexts(src),
     ];
     for (const raw of found) {
       if (!raw) continue;

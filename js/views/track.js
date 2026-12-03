@@ -186,7 +186,7 @@ function body() {
   <div class="card"><div class="stats"><div class="stat"><b>${last ? last.kg.toFixed(1) : '—'}<small> kg</small></b><span>Now</span></div><div class="stat"><b>${bmi ? bmi.toFixed(1) : '—'}</b><span>BMI</span></div><div class="stat"><b>${toGoal != null ? toGoal.toFixed(1) : '—'}<small> kg</small></b><span>To ${st.profile.goalKgMin} kg</span></div></div></div>
   <div class="card"><div class="kicker">Weight · goal zone ${st.profile.goalKgMin}–${st.profile.goalKgMax} kg</div>${C.lineChart(pts, { band: [st.profile.goalKgMin, st.profile.goalKgMax], unit: '', empty: 'Weigh in once a week and your trend starts here.' })}
     ${etaLine()}
-    <p class="small mt8" style="color:${pace ? pace[0] : 'var(--muted)'}">${rate == null ? 'Weigh in weekly to see your trend.' : `<span>${rate >= 0 ? '+' : '−'}${Math.abs(rate).toFixed(2)} kg/week</span> · <span>${pace[1]}</span>`}</p></div>
+    <p class="small mt8" style="color:${pace ? pace[0] : 'var(--muted)'}">${rate == null ? 'Weigh in weekly to see your trend.' : `<span>${rate >= 0 ? 'Up' : 'Down'} ${Math.abs(rate).toFixed(2)} kg a week</span> · <span>${pace[1]}</span>`}</p></div>
   <button class="btn primary block" data-weigh>Weigh in</button>
   <div class="card mt12"><div class="kicker">History</div>${ws.length ? [...ws].reverse().map((w) => `<div class="list-item"><div class="grow"><b>${w.kg.toFixed(1)} kg</b><div class="muted small">${S.prettyDate(w.date)}</div></div><button class="icon-btn" data-delw="${w.date}">${UI.ICON.trash}</button></div>`).join('') : UI.emptyState({ icon: 'scale', title: 'No weigh-ins yet', body: 'Weigh in once a week, same time of day, to see your trend.' })}</div>`;
 }
