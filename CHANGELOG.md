@@ -1,5 +1,10 @@
 # Changelog
 
+## 7.32.0
+- Charts: dates no longer run into each other on the weight chart or the two-week sleep chart. In Urdu, the first and last dates and the caffeine chart's "bed" label stay inside the chart.
+- Weigh-ins say "Up 0.6 kg since last time" or "Down …" in every language. Urdu used to put the + sign on the wrong side of the number.
+- Chinese and Urdu: text that only appears once you have data is now translated: weight trends, insights, the doctor summary and recipe ratings. So are the sign-in and lock messages.
+
 ## 7.31.0
 - Chinese and Urdu: about 90 pieces of English are translated, including Cancel on every confirm dialog, the Medical add sheets, the sleep plan, the PIN lock, the account screen and the share image.
 - Your patterns: each habit gets its own line, e.g. "Ate breakfast — Energy 3.8/5 on those days vs 3.1/5 on others".
