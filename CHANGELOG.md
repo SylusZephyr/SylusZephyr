@@ -1,5 +1,10 @@
 # Changelog
 
+## 7.33.0
+- Chinese and Urdu: screen readers now speak every control in your language. Before, the tab bar, the back buttons, the doctor-question tick and the main-meals dots were read in English, and a label could switch back to English after you moved between screens.
+- The pantry search and Medical visit fields show their hints in Chinese and Urdu.
+- Chart times use 24-hour times (20:00) in Chinese and Urdu, as the rest of the app does.
+
 ## 7.32.0
 - Charts: dates no longer run into each other on the weight chart or the two-week sleep chart. In Urdu, the first and last dates and the caffeine chart's "bed" label stay inside the chart.
 - Weigh-ins say "Up 0.6 kg since last time" or "Down …" in every language. Urdu used to put the + sign on the wrong side of the number.
