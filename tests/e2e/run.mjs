@@ -588,6 +588,17 @@ await test('Reminders on the web: iPhone steps on an iPhone, calendar-file steps
   assert.match(pc, /Save calendar file/); assert.match(pc, /Outlook/); assert.doesNotMatch(pc, /iPhone|Safari/);
 });
 
+await test('Install page: the device in hand comes first, Android is covered, and the PC steps read whole', async (p) => {
+  await ready(p); await go(p, 'me/install');
+  const kick = () => p.$$eval('#screen .card .kicker', (els) => els.map((e) => e.textContent.trim()));
+  assert.deepEqual((await kick()).slice(0, 3), ['iPhone', 'Android', 'Windows PC']); // the test browser is an iPhone
+  const text = await p.textContent('#screen');
+  assert.match(text, /a monitor with a down arrow\)/); assert.doesNotMatch(text, /with \)/);
+  await p.evaluate(() => { Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 (Linux; Android 15; Pixel 9) Chrome/130 Mobile' }); Object.defineProperty(navigator, 'maxTouchPoints', { get: () => 5 }); });
+  await go(p, 'today'); await go(p, 'me/install');
+  assert.equal((await kick())[0], 'Android');
+});
+
 await test('Doctor summary counts only days with something logged, and says so when a section is empty', async (p) => {
   await ready(p);
   // Opening the app on a day creates it empty; two such days plus one with breakfast ticked.
