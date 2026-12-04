@@ -127,3 +127,9 @@ Find an ingredient	查找食材	اجزاء تلاش کریں
 # of # main meals	{2} 顿正餐中吃了 {1} 顿	{2} میں سے {1} اہم کھانے
 e.g. Urology, hospital name	例如：泌尿科、医院名称	مثلاً یورولوجی، اسپتال کا نام
 Tests ordered, advice, next steps	开的检查、医嘱、下一步	کروائے گئے ٹیسٹ، مشورہ، اگلے اقدامات
+Same as yesterday	和昨天一样	کل جیسا
+Same as the day before	和前一天一样	پچھلے دن جیسا
+# meals	# 餐	# کھانے
+# meal	# 餐	# کھانا
+# meals copied	已复制 # 餐	# کھانے نقل ہو گئے
+# meal copied	已复制 # 餐	# کھانا نقل ہو گیا

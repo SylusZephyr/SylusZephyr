@@ -101,9 +101,37 @@ function recentEntries(limit = 8) {
   return out;
 }
 
+// Many people eat the same few things most days, so a day that is still empty can take the day before's
+// meals in one tap. For today only meals already past on the clock are copied, so a morning tap doesn't log
+// dinner ahead of time. Returns null when there is nothing to copy.
+/** @param {string} k the day being filled */
+export function sameAsDayBefore(k = S.dayKey()) {
+  const st = S.get(); if ((st.days[k]?.meals || []).length) return null;
+  const prev = st.days[S.addDays(k, -1)]?.meals || [];
+  // Clock times compared from the day's rollover hour, so at 00:30 (still "today") the evening counts as past.
+  const since = (/** @type {string} */ t) => { const [h, mi] = t.split(':').map(Number); return ((h - S.DAY_ROLLOVER_HOUR) * 60 + mi + 1440) % 1440; };
+  const now = since(S.hm()); const meals = k === S.dayKey() ? prev.filter((m) => !m.time || since(m.time) <= now) : prev;
+  if (!meals.length) return null;
+  return { meals, kcal: meals.reduce((t, m) => t + (+m.kcal || 0), 0) };
+}
+/** @param {string} k @param {Event} [ev] @param {() => void} [onDone] */
+export function copyDayBefore(k, ev, onDone) {
+  const src = sameAsDayBefore(k); if (!src) return;
+  const d = S.day(k); const ticked = { ...d.checks };
+  for (const m of src.meals) { const copy = { ...m }; delete copy.id; logMeal(copy, ev, k); }
+  const added = d.meals.map((m) => m.id);
+  onDone && onDone();
+  UI.undoToast(src.meals.length === 1 ? '1 meal copied' : `${src.meals.length} meals copied`, () => {
+    d.meals = d.meals.filter((m) => !added.includes(m.id));
+    for (const s of ['breakfast', 'lunch', 'dinner']) if (!ticked[s]) G.setEssential(s, false, null, k);
+    S.save(); onDone && onDone();
+  });
+}
+
 export function mealSheet(onDone, preset = {}) {
   let slot = preset.slot || currentSlot();
   const st = S.get(); st.myMeals = st.myMeals || [];
+  const day = preset.day || S.dayKey(); const same = sameAsDayBefore(day);
   const recents = recentEntries();
   const recent = [...new Set(Object.values(st.days).flatMap((d) => d.meals.map((m) => m.recipeId)).filter(Boolean))].slice(-6).reverse();
   const favs = st.favorites;
@@ -115,6 +143,7 @@ export function mealSheet(onDone, preset = {}) {
       <button class="icon-btn sz44" id="scan-btn" aria-label="Scan a barcode">${UI.ICON.barcode}</button></div>
     <div id="food-res"></div>
     <div id="meal-rest">
+    ${same ? `<button class="list-item card tight mt16 m0" data-sameday><div class="li-ico">${UI.ICON.meal}</div><div class="grow min0"><b>${day === S.dayKey() ? 'Same as yesterday' : 'Same as the day before'}</b><div class="muted small"><span>${same.meals.length === 1 ? '1 meal' : `${same.meals.length} meals`}</span> · <span>${same.kcal} kcal</span></div></div><span class="add-dot" aria-hidden="true">${UI.ICON.plus}</span></button>` : ''}
     ${st.myMeals.length ? `<div class="kicker mt16">My meals</div><div class="card tight m0">${st.myMeals.map((m, i) => entryRow(m, `data-my="${i}"`)).join('')}</div>` : ''}
     ${recents.length ? `<div class="kicker mt16">Recent</div><div class="card tight m0">${recents.map((m, i) => entryRow(m, `data-recent="${i}"`)).join('')}</div>` : ''}
     <div class="kicker mt16">Your recipes</div>
@@ -134,6 +163,7 @@ export function mealSheet(onDone, preset = {}) {
         sh.querySelectorAll('[data-slot]').forEach((b) => b.onclick = () => { slot = b.dataset.slot; sh.querySelectorAll('[data-slot]').forEach((x) => x.classList.toggle('on', x === b)); });
         const finish = (entry, ev) => { logMeal({ slot, ...entry }, ev, preset.day); close(); UI.toast(`${SLOT_LABEL[slot]} logged`, SLOT_EMOJI[slot]); onDone && onDone(); };
         sh.querySelectorAll('[data-quick]').forEach((b) => b.onclick = (ev) => { const q = QUICK[b.dataset.quick]; finish({ name: q.name, kcal: q.kcal, protein: q.protein }, ev); });
+        sh.querySelector('[data-sameday]')?.addEventListener('click', (ev) => { close(); copyDayBefore(day, ev, onDone); });
         sh.querySelectorAll('[data-recent]').forEach((b) => b.onclick = (ev) => finish({ ...recents[+b.dataset.recent] }, ev));
         sh.querySelectorAll('[data-my]').forEach((b) => b.onclick = (ev) => { const m = st.myMeals[+b.dataset.my]; finish({ name: m.name, kcal: m.kcal, protein: m.protein }, ev); });
         sh.querySelector('#scan-btn').onclick = async () => {
