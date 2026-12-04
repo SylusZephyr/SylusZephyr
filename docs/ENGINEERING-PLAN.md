@@ -73,6 +73,7 @@ What people open the app for every day.
 - [x] Version bump script that updates every place the version lives.
 - [ ] Signed release builds published on version tags.
   - Done: a `v*` tag builds all apps and publishes a GitHub Release with the signed APK. The CI step that restores the signing key never ran (its `if` read an env var it could not see); that is fixed. A tag without the key now fails loudly instead of publishing an uninstallable APK.
+  - The first upload key was lost with an old build machine. From 7.34.0 the APK is signed with a new key (SHA-256 CF:CA:E9:35…8D:BF); phones move to it with one export, reinstall and import. The key and its passwords are kept outside the repository; adding them as the four `ANDROID_*` secrets lets tag builds sign on their own again.
   - To do: the owner adds the four `ANDROID_*` secrets (docs/SETUP.md, "Signed releases"); then tag v7.6.0 to confirm.
 
 ## Phase 6 — Continuous improvement

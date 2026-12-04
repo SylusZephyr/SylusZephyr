@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.34.0
+- Log a meal: on an empty day, "Same as yesterday" copies the day before's meals in one tap. For today it only copies meals whose time has passed, so dinner isn't logged at lunch. Main meals are ticked, and Undo takes it all back.
+- Android: this version is signed with a new key, so it can't install over the old app. Export your data first (Me → Settings → Export file), uninstall Revive, install this APK, then use Import file.
+
 ## 7.33.0
 - Chinese and Urdu: screen readers now speak every control in your language. Before, the tab bar, the back buttons, the doctor-question tick and the main-meals dots were read in English, and a label could switch back to English after you moved between screens.
 - The pantry search and Medical visit fields show their hints in Chinese and Urdu.
