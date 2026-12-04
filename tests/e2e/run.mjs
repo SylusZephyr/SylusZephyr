@@ -747,6 +747,35 @@ for (const loc of ['zh', 'ur']) {
   });
 }
 
+// Most days look alike, so an empty day takes yesterday's meals in one tap. For today only meals already past
+// are copied; times count from the 04:00 rollover, so 03:59 is the last minute of the day and never past yet.
+await test('Log a meal: "Same as yesterday" copies the meals already past, ticks them, and Undo takes them back', async (p) => {
+  await ready(p);
+  await p.evaluate(() => { const S = window.__revive.S; const y = S.day(S.addDays(S.dayKey(), -1));
+    y.meals.push({ id: 'y1', slot: 'breakfast', name: 'Egg paratha', kcal: 620, protein: 28, time: '04:00' },
+      { id: 'y2', slot: 'lunch', name: 'Chicken wrap', kcal: 680, protein: 42, time: '04:01' },
+      { id: 'y3', slot: 'dinner', name: 'Curry', kcal: 700, protein: 35, time: '03:59' }); S.saveNow(); });
+  await go(p, 'today'); await p.click('#screen [data-logmeal]'); await p.waitForSelector('.sheet [data-sameday]');
+  assert.match(await p.textContent('.sheet [data-sameday]'), /Same as yesterday\s*2 meals · 1300 kcal/);
+  const state = () => p.evaluate(() => { const d = window.__revive.S.day(); return { names: d.meals.map((m) => m.name), times: d.meals.map((m) => m.time), b: !!d.checks.breakfast, l: !!d.checks.lunch, dn: !!d.checks.dinner }; });
+  await p.click('.sheet [data-sameday]'); await p.waitForSelector('.toast [data-undo]');
+  assert.deepEqual(await state(), { names: ['Egg paratha', 'Chicken wrap'], times: ['04:00', '04:01'], b: true, l: true, dn: false });
+  // Undo removes exactly the copies and unticks what the copy ticked.
+  await p.click('.toast [data-undo]'); await p.waitForTimeout(150);
+  assert.deepEqual(await state(), { names: [], times: [], b: false, l: false, dn: false });
+  // Copied again, the day has meals, so the sheet no longer offers it.
+  await p.click('#screen [data-logmeal]'); await p.waitForSelector('.sheet [data-sameday]'); await p.click('.sheet [data-sameday]');
+  await p.waitForTimeout(150); await clear(p);
+  await p.click('#screen [data-logmeal]'); await p.waitForSelector('.sheet #food-q');
+  assert.equal(await p.$('.sheet [data-sameday]'), null);
+  // The offer reads in the person's language too.
+  await ready(p, { locale: 'ur' });
+  await p.evaluate(() => { const S = window.__revive.S; S.day().meals = [];
+    S.day(S.addDays(S.dayKey(), -1)).meals = [{ id: 'y1', slot: 'breakfast', name: 'Egg', kcal: 620, protein: 28, time: '04:00' }]; S.saveNow(); });
+  await go(p, 'today'); await p.click('#screen [data-logmeal]'); await p.waitForSelector('.sheet [data-sameday]'); await p.waitForTimeout(200);
+  assert.deepEqual((await untranslated(p)).filter((t) => t !== 'Egg'), []);
+});
+
 // Screen readers speak aria-labels, and placeholders and tooltips are read too. Three ways they stayed English:
 // the tab bar's "Main" was written back in English after every update; a screen update that reused an element
 // rewrote its English label ("Back" going from the pantry to the plan); and a few labels had no entry at all.
